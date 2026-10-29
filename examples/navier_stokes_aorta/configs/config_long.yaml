@@ -1,0 +1,118 @@
+problem:
+  name: "navier_stokes_aorta"
+  tmin: 4.1
+  tmax: 4.2
+  known_times: [4.1, 4.15, 4.2]
+  is_num_diff: True
+  normalize: True
+  noise_level: 0.
+  diff_step_1: 1e-3
+  diff_step_2: 3e-3
+
+model:
+  type: FFNN
+  params:
+    hidden_layers: [256, 256, 512, 512, 256, 256]
+    sigma: 1.0
+    encoding_dim: 128
+    is_trainable: True
+
+temporal_basis:
+  enabled: false
+  degree: 9
+
+model_target:
+  _target_: multipinn.neural_network.${model.type}
+
+regularization:
+  type: Constant # SystemGradient  # Pointwise, Constant, Gradient, Normal, null, AdaptiveConditions
+  params: # CHECK WARMUP!
+    lambdas: [
+      2, 2, 2, # inlet
+      10, 10, 10, # walls
+      0.1, # outlet
+      0.1, 0.1, 0.1, 0.1, # data
+      2, 2, 2, 2, 2,     # mass
+      7e-5, 7e-5, 7e-5, 7e-4  # PDE
+    ]
+
+regularization_target:
+  _target_: multipinn.regularization.${regularization.type}Losses
+
+scalers:
+  momentum_scale: 1
+  continuit_scale: 1
+  inlet_scale: 1
+
+generator:
+  inlet_points: 50_000
+  wall_points: 60_000
+  outlet_points: 40_000
+  fem_points: 80_000
+  domain_points: 150_000
+  sampler: "pseudo"
+
+trainer:
+  num_epochs: 100_000
+  num_batches: 2
+  grid_update: null
+  update_t: 500
+  random_seed: 42
+  calc_loss: "mean" # "mean", "legacy"
+  warmup: 0
+
+
+visualization:
+  grid_plot_points: 5000
+  save_period: 2000
+  save_mode: "html"
+
+error_curves:
+  enabled: true
+  period: ${visualization.save_period}
+  time_period: 1000
+  known_hidden_period: ${error_curves.period}
+  batch_size: 8192
+
+diagnostic_curves:
+  enabled: true
+  seed: ${trainer.random_seed}
+  pde:
+    enabled: true
+    period: 5000
+    n_points: 512
+    n_times: 21
+    batch_size: 256
+  gradient_alignment:
+    enabled: true
+    period: 10000
+    n_points: 512
+    mass_points: 256
+    mass_times: 4
+
+scheduler:
+  _target_: torch.optim.lr_scheduler.ExponentialLR
+  gamma: 0.99997
+
+optimizer:
+  _target_: torch.optim.Adam
+  lr: 1e-3
+  betas: [0.99, 0.999]
+
+paths:
+  data_path: data/Aorta_ryzhov_01_refined
+  index_dir: ${paths.data_path}/index
+  path_pnt_sc: ${paths.data_path}/scalers/pts_scaler_train_[4.1, 4.2].pth
+  path_val_sc: ${paths.data_path}/scalers/vals_scaler_train_[4.1, 4.2].pth
+  wall_distance_checkpoint: multipinn/examples/wall_distance/best.pt
+
+  save_dir: aorta_res/${model.type}_${regularization.type}_[${problem.tmin},${problem.tmax}]_wall_distance
+  pretrain: null
+
+#SBATCH --nodelist=ngpu05
+
+description: |
+  Fourier-feature flow network (x,y,z,t) -> (u,v,w,p/rho).
+  Optional frozen differentiable wall-distance feature d/L is enabled solely by
+  paths.wall_distance_checkpoint; null disables it. Temporal basis is disabled.
+
