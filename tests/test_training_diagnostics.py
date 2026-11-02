@@ -225,7 +225,7 @@ class TrainingDiagnosticsTest(unittest.TestCase):
         for name in ("pde_residual_by_time", "pde_residual_history", "gradient_alignment", "gradient_group_norms"):
             self.assertIn("Plotly.newPlot", (self.folder / (name + ".html")).read_text(encoding="utf-8"))
 
-    def test_aorta_factory_uses_all_test_frames_instead_of_known_only(self):
+    def test_aorta_factory_separates_spatial_and_temporal_test_coverage(self):
         from examples.navier_stokes_aorta.run_train import initialize_error_curves
 
         data = self.folder / "data_inner"
@@ -243,10 +243,22 @@ class TrainingDiagnosticsTest(unittest.TestCase):
         points = torch.zeros((4, 4))
         points[:, 3] = torch.tensor([4.1, 4.11, 4.15, 4.2])
         geometry = SimpleNamespace(points=points[[0, 2, 3]], values=torch.ones((3, 4)))
+        condition = SimpleNamespace(geometry=geometry, points=None, batch_size=1)
         with patch("examples.navier_stokes_aorta.run_train.get_vtp_data", return_value=(points, torch.ones((4, 3)), torch.ones((4, 1)))) as load:
-            callbacks = initialize_error_curves(cfg, [None, None, None, SimpleNamespace(geometry=geometry)])
+            callbacks = initialize_error_curves(cfg, [None, None, None, condition])
         self.assertEqual(load.call_args.kwargs["known_times"], [4.1, 4.11, 4.15, 4.2])
-        self.assertEqual((len(callbacks[0].train_data[0]), len(callbacks[0].test_data[0])), (3, 4))
+        self.assertIsNone(callbacks[0].train_data)
+        self.assertIs(callbacks[0].train_condition, condition)
+        condition.points = geometry.points[[0, 2]].clone()
+        condition.points.vals = geometry.values[[0, 2]].clone()
+        state = trainer(torch.nn.Linear(4, 4))
+        state.num_batches = 2
+        with patch.object(callbacks[0], "save_fig"):
+            callbacks[0](state)
+        self.assertEqual((len(callbacks[0].train_data[0]), len(callbacks[0].test_data[0])), (2, 3))
+        torch.testing.assert_close(callbacks[0].train_data[0], condition.points)
+        torch.testing.assert_close(callbacks[0].test_data[0], points[[0, 2, 3]])
+        self.assertEqual(len(callbacks[1].points), 4)
         self.assertEqual((len(callbacks[2].known_data[0]), len(callbacks[2].hidden_data[0])), (3, 1))
 
 

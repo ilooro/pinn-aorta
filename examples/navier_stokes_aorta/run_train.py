@@ -46,7 +46,7 @@ def prepare_paths(cfg):
 
 
 def initialize_error_curves(cfg, conditions):
-    """Test covers every reference time inside the known_times bounds."""
+    """Compare train/test at known times and keep all frames for temporal curves."""
     options = cfg.get("error_curves", {})
     diagnostic = cfg.get("diagnostic_curves", {})
     fields_enabled = options.get("enabled", True)
@@ -69,7 +69,6 @@ def initialize_error_curves(cfg, conditions):
     value_scaler = Scaler(4, device="cpu").load(cfg.paths.path_val_sc)
     test_inputs = point_scaler.transform(test_points)
     test_values = torch.hstack((velocity, pressure))
-    train = conditions[3].geometry
     common = {
         "output_transform": value_scaler.inverse_transform,
         "batch_size": options.get("batch_size", 8192),
@@ -80,8 +79,9 @@ def initialize_error_curves(cfg, conditions):
     if fields_enabled:
         callbacks.append(TrainTestErrorCurve(
             cfg.paths.save_dir, period,
-            train.points.detach().cpu(), value_scaler.inverse_transform(train.values.detach().cpu()),
-            test_inputs, test_values, **common,
+            None, None,
+            test_inputs, test_values, test_times=physical_times, known_times=known_times, **common,
+            train_condition=conditions[3], train_values_transform=value_scaler.inverse_transform,
         ))
         callbacks.append(TestErrorByTimeCurve(
             cfg.paths.save_dir, options.get("time_period", period),

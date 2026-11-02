@@ -101,6 +101,89 @@ class FieldErrorCurvesTest(unittest.TestCase):
             callback.save_fig(fig, callback.save_name)
             self.assertFalse(write.call_args.kwargs["auto_play"])
 
+    def test_train_test_filters_known_physical_times_before_inference(self):
+        train = torch.arange(12).float().reshape(3, 4) / 10
+        test = torch.arange(28).float().reshape(7, 4) / 5 + 10
+        # Model coordinates deliberately do not encode the physical timestamps.
+        test[:, 3] = 0
+        times = [4.05, 4.1 + 3e-7, 4.13, 4.15 - 2e-7, 4.2, 4.3, 4.14]
+        values = self.physical(test)
+        values[[0, 2, 5, 6]] = 1e6
+        selected = torch.tensor([1, 3, 4])
+        callback = TrainTestErrorCurve(
+            self.temp.name, 2, train, self.physical(train), test, values,
+            self.physical, batch_size=2, test_times=times, known_times=[4.1, 4.15, 4.2],
+        )
+        torch.testing.assert_close(callback.test_data[0], test[selected])
+        torch.testing.assert_close(callback.test_data[1], values[selected])
+        with patch.object(callback, "save_fig") as save:
+            callback(trainer(self.model, 0))
+        seen_test = torch.cat(self.model.inputs[2:])
+        torch.testing.assert_close(seen_test, test[selected])
+        predicted = self.physical(test[selected] + self.model.bias).detach().numpy()
+        expected = np.linalg.norm(predicted - values[selected].numpy(), axis=0)
+        expected /= np.linalg.norm(values[selected].numpy(), axis=0)
+        np.testing.assert_allclose(callback.metric_history[-1][1], expected, rtol=1e-6)
+        self.assertIn("known times", save.call_args.args[0].layout.title.text)
+
+    def test_train_test_rejects_incomplete_or_empty_time_selection(self):
+        points = torch.ones(3, 4)
+        for metadata in ({"known_times": [4.1]}, {"test_times": [4.1] * 3}):
+            with self.assertRaisesRegex(ValueError, "together"):
+                TrainTestErrorCurve(self.temp.name, 1, points, points, points, points, **metadata)
+        with self.assertRaisesRegex(ValueError, "No test points at known_times"):
+            TrainTestErrorCurve(self.temp.name, 1, points, points, points, points,
+                                test_times=[4.11, 4.12, 4.13], known_times=[4.1, 4.2])
+        with self.assertRaisesRegex(ValueError, "one finite physical test time"):
+            TrainTestErrorCurve(self.temp.name, 1, points, points, points, points,
+                                test_times=[4.1], known_times=[4.1, 4.2])
+
+    def test_actual_training_rows_use_all_batches_labels_and_refresh(self):
+        points = torch.arange(24).float().reshape(6, 4) / 10
+        points.vals = points.clone()
+        condition = SimpleNamespace(points=points, batch_size=2, batch_points=points[:2])
+        test = torch.ones((3, 4))
+        callback = TrainTestErrorCurve(
+            self.temp.name, 1, None, None, test, self.physical(test), self.physical,
+            batch_size=3, train_condition=condition, train_values_transform=self.physical,
+        )
+        self.assertIsNone(callback.train_data)
+        state = trainer(self.model, 0)
+        state.num_batches = 2
+        with patch.object(callback, "save_fig"):
+            callback(state)
+            torch.testing.assert_close(callback.train_data[0], points[:4])
+            torch.testing.assert_close(callback.train_data[1], self.physical(points[:4]))
+            expected = np.linalg.norm((self.physical(points[:4] + self.model.bias) - self.physical(points[:4])).detach().numpy(), axis=0)
+            expected /= np.linalg.norm(self.physical(points[:4]).numpy(), axis=0)
+            np.testing.assert_allclose(callback.metric_history[0][0], expected, rtol=1e-6)
+            saved = torch.load(Path(self.temp.name) / "train_error_points_initial.pth", weights_only=True)
+            torch.testing.assert_close(saved['points'], points[:4])
+            torch.testing.assert_close(saved['values'], self.physical(points[:4]))
+            replacement = points + 1
+            replacement.vals = replacement.clone()
+            condition.points = replacement
+            state.current_epoch = 1
+            callback(state)
+        torch.testing.assert_close(callback.train_data[0], replacement[:4])
+        self.assertIs(condition.points, replacement)
+        self.assertIsNone(self.model.bias.grad)
+        self.assertEqual(len((Path(self.temp.name) / "train_test_error_curve.csv").read_text().splitlines()), 17)
+
+    def test_actual_training_rows_require_initialized_points_and_targets(self):
+        points = torch.ones((3, 4))
+        condition = SimpleNamespace(points=None, batch_size=3)
+        callback = TrainTestErrorCurve(self.temp.name, 1, None, None, points, points,
+                                      train_condition=condition)
+        with self.assertRaisesRegex(RuntimeError, "Initialize supervised training points"):
+            callback(trainer(self.model, 0))
+        condition.points = points
+        with self.assertRaisesRegex(ValueError, "provide .vals"):
+            callback(trainer(self.model, 0))
+        with self.assertRaisesRegex(ValueError, "not both"):
+            TrainTestErrorCurve(self.temp.name, 1, points, points, points, points,
+                                train_condition=condition)
+
     def test_html_files_are_self_contained_interactive_and_organized_without_grad(self):
         points = torch.ones(3, 4)
         first = TrainTestErrorCurve(self.temp.name, 1, points, points, points, points, batch_size=2)

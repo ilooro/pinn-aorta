@@ -305,33 +305,84 @@ class TrainTestErrorCurve(BaseCallback, BasicCurve):
     Points must already be in model input coordinates. Values must be in physical
     units. For standardized model outputs, pass a CPU scaler's inverse_transform.
     Metrics are evaluated only every ``period`` epochs, including epoch zero.
-    The caller chooses the time coverage. The aorta entry point compares train
-    at known_times against test at ALL available times inside the training interval.
+    For spatial generalization at known times, pass physical ``test_times`` and
+    ``known_times`` together. Hidden and out-of-interval test rows are then removed
+    once, before inference. Train rows must already contain the known-time slices.
+    Without time metadata, the supplied datasets are evaluated as-is, allowing
+    this callback to be used for problems without a time coordinate.
+
+    To measure the rows actually used by supervised training, pass None for both
+    train arrays and supply ``train_condition``. Its current ``points`` and
+    ``points.vals`` are read after point generation, across all trainer batches.
+    ``train_values_transform`` converts those labels to physical units if needed.
     """
 
     def __init__(self, save_dir, period, train_points, train_values, test_points, test_values,
                  output_transform=None, batch_size=8192, field_names=("u", "v", "w", "p"),
-                 save_mode="html", style=None):
+                 save_mode="html", style=None, *, test_times=None, known_times=None,
+                 time_tolerance=1e-4, train_condition=None, train_values_transform=None):
         if period < 1 or batch_size < 1:
             raise ValueError("period and batch_size must be positive")
         self.field_names = tuple(field_names)
         self.split_names = ("train", "test")
-        self.train_data = _field_error_data(train_points, train_values, self.field_names)
+        self.train_condition = train_condition
+        self.train_values_transform = train_values_transform
+        if train_condition is not None:
+            if train_points is not None or train_values is not None:
+                raise ValueError("Pass train arrays or train_condition, not both")
+            self.train_data = None
+        else:
+            if train_values_transform is not None:
+                raise ValueError("train_values_transform requires train_condition")
+            self.train_data = _field_error_data(train_points, train_values, self.field_names)
         self.test_data = _field_error_data(test_points, test_values, self.field_names)
+        if (test_times is None) != (known_times is None):
+            raise ValueError("Pass test_times and known_times together")
+        self.known_times = None
+        if known_times is not None:
+            known_mask, _ = relative_time_masks(test_times, known_times, len(self.test_data[0]), time_tolerance)
+            if not known_mask.any():
+                raise ValueError("No test points at known_times")
+            self.test_data = tuple(data[known_mask] for data in self.test_data)
+            self.known_times = np.unique(np.asarray(known_times, dtype=float))
         self.batch_size = batch_size
         self.output_transform = output_transform
         self.epochs = []
         BasicCurve.__init__(self, save_dir, period, "train_test_error_curve", save_mode, {
-            "layout_title": "Train / test field errors",
+            "layout_title": ("Train / test field errors at known times" if self.known_times is not None
+                             else "Train / test field errors"),
             "layout_xaxis_title": "Epoch",
             "layout_yaxis_title": "Relative L2 error (physical fields)",
             "layout_yaxis_type": "log",
             "layout_hovermode": "x unified",
         } | (style or {}))
 
+    def _update_training_data(self, trainer):
+        points = self.train_condition.points
+        if points is None:
+            raise RuntimeError("Initialize supervised training points before evaluating TrainTestErrorCurve")
+        values = getattr(points, "vals", None)
+        if values is None:
+            raise ValueError("Supervised training points must provide .vals targets")
+        count = len(points)
+        batch_size = getattr(self.train_condition, "batch_size", None)
+        if batch_size is not None:
+            count = min(count, batch_size * getattr(trainer, "num_batches", 1))
+        inputs = points[:count].detach().cpu().clone()
+        targets = values[:count].detach().cpu().clone()
+        if self.train_values_transform is not None:
+            targets = self.train_values_transform(targets)
+        self.train_data = _field_error_data(inputs, targets, self.field_names)
+        if not self.epochs and self.save_mode != "show":
+            torch.save({"epoch": int(trainer.current_epoch), "points": inputs, "values": targets,
+                        "known_times": self.known_times.tolist() if self.known_times is not None else None},
+                       self.path / "train_error_points_initial.pth")
+
     def __call__(self, trainer):
         if trainer.current_epoch % self.period:
             return
+        if self.train_condition is not None:
+            self._update_training_data(trainer)
         errors = [_batched_field_relative_l2(trainer.pinn.model, *data, self.batch_size,
                                              self.output_transform)[0]
                   for data in (self.train_data, self.test_data)]
@@ -349,6 +400,11 @@ class TrainTestErrorCurve(BaseCallback, BasicCurve):
                 ))
         fig.update(**self.style)
         self.save_fig(fig, self.save_name)
+        if self.train_condition is not None and self.save_mode != "show":
+            rows = [[trainer.current_epoch, label, name, self.metric_history[-1][s, f]]
+                    for s, label in enumerate(self.split_names) for f, name in enumerate(self.field_names)]
+            append_csv(self.path / (self.save_name + ".csv"),
+                       ["epoch", "split", "field", "relative_l2"], rows, len(self.epochs) == 1)
 
     def reset(self, new_save_dir=None):
         super().reset(new_save_dir)
@@ -573,7 +629,7 @@ class PDEResidualByTimeCurve(BaseCallbackWithGrad, _DiagnosticSnapshotCurve):
                         showlegend=field == 0, xaxis="x" if field == 0 else f"x{field + 1}",
                         yaxis="y" if field == 0 else f"y{field + 1}",
                         line={"color": "#636EFA" if split == 0 else "#EF553B",
-                              "dash": ("solid" if split == 0 else "dash") if statistic == "rms" else "dot"},
+                              "dash": "dash" if statistic == "rms" else "dot"},
                     ))
         return traces
 
