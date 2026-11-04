@@ -104,9 +104,10 @@ paths:
   index_dir: ${paths.data_path}/index
   path_pnt_sc: ${paths.data_path}/scalers/pts_scaler_train_[4.1, 4.2].pth
   path_val_sc: ${paths.data_path}/scalers/vals_scaler_train_[4.1, 4.2].pth
-  wall_distance_checkpoint: multipinn/examples/wall_distance/best.pt
+  wall_distance_checkpoint: null
+  # wall_distance_checkpoint: multipinn/examples/wall_distance/best.pt
 
-  save_dir: aorta_res/${model.type}_${regularization.type}_[${problem.tmin},${problem.tmax}]_wall_distance
+  save_dir: aorta_res/${model.type}_${regularization.type}_[${problem.tmin},${problem.tmax}]_raw
   pretrain: null
 
 #SBATCH --nodelist=ngpu05

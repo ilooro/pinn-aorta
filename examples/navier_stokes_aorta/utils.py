@@ -115,7 +115,7 @@ def print_stat(data: torch.Tensor, name=""):
     print("  min", " ".join(f"{v:.2e}" for v in data.min(0).values))
     print("  max", " ".join(f"{v:.2e}" for v in data.max(0).values))
 
-def get_domain(base_dir, tmin, tmax, known_times, eps=1e-4, noise_level=0., *, index_dir=None, device=None):
+def get_domain(base_dir, tmin, tmax, known_times, eps=1e-4, noise_level=0., *, index_dir=None, device=None, inlet_profile=None):
     train_indices, metadata, test_indices = load_index_splits(base_dir, index_dir)
     inner_pts = load_pde_points(base_dir, metadata)
     reference_path = next(Path(base_dir, "data_inner").glob("field_*.vtp"))
@@ -139,7 +139,15 @@ def get_domain(base_dir, tmin, tmax, known_times, eps=1e-4, noise_level=0., *, i
     wall_pts = torch.vstack((wall_pts[torch.randperm(wall_pts.shape[0])][:60_000], add_walls))
     print("walls points:", wall_pts.shape)
 
-    inlet_pts, u_inlet_values = get_inlet_data(os.path.join(base_dir, "inlet/U/inlet_*"), tmin, tmax, device=device, eps=eps)
+    if inlet_profile is None:
+        inlet_pts, u_inlet_values = get_inlet_data(os.path.join(base_dir, "inlet/U/inlet_*"), tmin, tmax, device=device, eps=eps)
+    else:
+        # Only spatial positions are needed; discrete velocity exports are not
+        # used as targets in the continuous-boundary experiment.
+        xyz = extract_polydata_points(read_vtp(os.path.join(base_dir, "inlet/inlet_sobol.vtp")))
+        inlet_pts = torch.from_numpy(np.column_stack((xyz, np.full(len(xyz), tmin)))).float().to(device)
+        with torch.no_grad():
+            u_inlet_values = inlet_profile(inlet_pts)
     init_pts, u_init_values, p_init_values = get_vtp_data(
         os.path.join(base_dir, "data_inner/field_*"), ("U", "p"), known_times,
         index_dir=index_dir, device=device, eps=eps,

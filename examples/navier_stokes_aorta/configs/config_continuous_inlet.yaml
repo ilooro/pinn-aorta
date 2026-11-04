@@ -1,0 +1,18 @@
+# Full raw-network experiment. Use config_continuous_inlet_smoke for a short check.
+defaults:
+  - config_long
+  - _self_
+
+inlet:
+  mode: continuous
+  resample_period: 1
+
+paths:
+  inlet_transport_properties: ${paths.data_path}/inlet/cont_param/transportProperties
+  wall_distance_checkpoint: null
+  save_dir: aorta_res/${model.type}_${regularization.type}_[${problem.tmin},${problem.tmax}]_continuous_inlet_raw
+
+description: |
+  Continuous inlet from the final CFD transportProperties at random times.
+  Spatial sites are the existing inlet_sobol points; velocity is analytic.
+  Other training settings are inherited from config_long.

@@ -7,6 +7,7 @@ from multipinn.geometry import *
 from examples.navier_stokes_aorta.utils import *
 from multipinn.geometry.geometry import Geometry
 from multipinn import *
+from examples.navier_stokes_aorta.inlet_profile import ContinuousInletProfile, continuous_inlet_target
 
 
 class Area(Geometry):
@@ -80,19 +81,26 @@ def problem(mesh_data_dir, tmin, tmax, known_times,
             path_pnt_sc, path_val_sc,
             is_num_diff=True, noise_level=0.,
             momentum_scale=1, continuit_scale=1, inlet_scale=1, diff_step_1=1e-3, diff_step_2=3e-3,
-            index_dir=None):
+            index_dir=None, inlet_profile_path=None, mass_n_points=3000, mass_n_times=4):
     
     input_dim = 4
     output_dim = 4
     mu = 0.0035
     rho = 1040
+    if mass_n_points < 1 or mass_n_times < 1:
+        raise ValueError("Mass-conservation sampling budgets must be positive")
 
     point_scaler = Scaler(4).load(path_pnt_sc)
     val_scaler = Scaler(4).load(path_val_sc)
 
+    inlet_profile = None
+    if inlet_profile_path is not None:
+        inlet_profile = ContinuousInletProfile(inlet_profile_path, dtype=point_scaler.mean.dtype).to(point_scaler.mean.device).eval()
+        inlet_profile.validate_time_range(tmin, tmax)
+
     (
         wall_pts, outlet_pts, inner_pts, inlet_pts, inlet_vals, init_pts, init_vals
-    ) = get_domain(mesh_data_dir, tmin, tmax, known_times=known_times, noise_level=noise_level, index_dir=index_dir)
+    ) = get_domain(mesh_data_dir, tmin, tmax, known_times=known_times, noise_level=noise_level, index_dir=index_dir, inlet_profile=inlet_profile)
 
     (
         (wall_pts, outlet_pts, inner_pts, inlet_pts, inlet_vals, init_pts, init_vals),
@@ -264,7 +272,10 @@ def problem(mesh_data_dir, tmin, tmax, known_times,
 
     def inlet(model, arg):
         f, u_s, v_s, w_s, p_s, x, y, z, t = basic_symbols(model, arg)
-        u0_s, v0_s, w0_s, _ = unpack(arg.vals)
+        if inlet_profile is None:
+            u0_s, v0_s, w0_s, _ = unpack(arg.vals)
+        else:
+            u0_s, v0_s, w0_s = unpack(continuous_inlet_target(inlet_profile, arg, point_scaler, val_scaler))
         return [(u_s - u0_s) * inlet_scale, (v_s - v0_s) * inlet_scale, (w_s - w0_s) * inlet_scale]
 
     def data(model, arg):
@@ -273,7 +284,7 @@ def problem(mesh_data_dir, tmin, tmax, known_times,
         return [u_s - u0_s, v_s - v0_s, w_s - w0_s, p_s - p0_s]
         # return [u_s - u0_s, v_s - v0_s, w_s - w0_s]
 
-    def mass_conservation(model, arg, n_pts=3000, n_times=4):
+    def mass_conservation(model, arg, n_pts=mass_n_points, n_times=mass_n_times):
 
         t_col = torch.empty(n_times, device="cuda").uniform_(tmin_s, tmax_s).repeat_interleave(n_pts).unsqueeze(1)
 
@@ -322,8 +333,11 @@ def problem(mesh_data_dir, tmin, tmax, known_times,
     print("outlet_pts:", outlet_pts.shape[0])
     print("init_pts:", init_pts.shape[0])
     print("inner_pts:", inner_pts.shape[0])
+    inlet_geometry = (Area(inlet_pts, values=torch.hstack((inlet_vals, torch.full_like(inlet_vals[:, [0]], torch.nan))))
+                      if inlet_profile is None else AreaRandomTime(inlet_pts[:, :3], tmin_s, tmax_s))
+    print("inlet mode:", "discrete" if inlet_profile is None else f"continuous ({inlet_profile_path})")
     pde = [
-        Condition(inlet,  Area(inlet_pts, values=torch.hstack((inlet_vals, torch.full_like(inlet_vals[:, [0]], torch.nan))))), # 0: Inlet data
+        Condition(inlet, inlet_geometry), # 0: Inlet data / analytic velocity at random times
         Condition(walls,   AreaRandomTime(wall_pts, tmin_s, tmax_s)), # 1: Wall (u*=0)
         Condition(outlet,    AreaRandomTime(outlet_pts, tmin_s, tmax_s, values=outlet_normals)), # 2: Outlet (p*=0)
         Condition(data, BalancedTimeArea(init_pts, values=init_vals)), # 3: Initial/data

@@ -1,6 +1,9 @@
 import os
 import sys
 import math
+import hashlib
+import json
+import shutil
 from functools import partial
 from pathlib import Path
 
@@ -25,6 +28,7 @@ from examples.wall_distance.integration import initialize_aorta_model
 from examples.navier_stokes_aorta.utils import Scaler, get_vtp_data
 from examples.navier_stokes_aorta.dataset_indices import frame_time
 from multipinn.utils.device import set_seed
+from examples.navier_stokes_aorta.continuous_inlet_trainer import ContinuousInletTrainer
 
 
 def prepare_paths(cfg):
@@ -33,16 +37,29 @@ def prepare_paths(cfg):
     if not cfg.paths.get("save_dir"):
         raise ValueError("Set paths.save_dir in the selected training config")
     for name in ("data_path", "index_dir", "path_pnt_sc", "path_val_sc",
-                 "wall_distance_checkpoint", "pretrain", "save_dir"):
+                 "wall_distance_checkpoint", "pretrain", "save_dir", "inlet_transport_properties"):
         value = cfg.paths.get(name)
         if value:
             path = Path(value).expanduser()
             cfg.paths[name] = str(path if path.is_absolute() else root / path)
     for name in ("data_path", "index_dir", "path_pnt_sc", "path_val_sc",
-                 "wall_distance_checkpoint", "pretrain"):
+                 "wall_distance_checkpoint", "pretrain", "inlet_transport_properties"):
         value = cfg.paths.get(name)
         if value and not Path(value).exists():
             raise FileNotFoundError(f"paths.{name} does not exist: {value}")
+
+
+def inlet_options(cfg):
+    options = cfg.get("inlet", {})
+    mode = options.get("mode", "discrete")
+    if mode not in ("discrete", "continuous"):
+        raise ValueError("inlet.mode must be discrete or continuous")
+    if mode == "continuous" and not cfg.paths.get("inlet_transport_properties"):
+        raise ValueError("Continuous inlet requires paths.inlet_transport_properties")
+    period = options.get("resample_period", 1)
+    if mode == "continuous" and (int(period) != period or period < 1):
+        raise ValueError("inlet.resample_period must be a positive integer")
+    return mode, period
 
 
 def initialize_error_curves(cfg, conditions):
@@ -123,9 +140,17 @@ def initialize_error_curves(cfg, conditions):
 
 @hydra.main(config_path="configs", config_name="config_long", version_base=None)
 def train(cfg: DictConfig):
+    inlet_mode, inlet_resample_period = inlet_options(cfg)
     prepare_paths(cfg)
     config_save_path = os.path.join(cfg.paths.save_dir, "used_config.yaml")
     save_config(cfg, config_save_path)
+    if inlet_mode == "continuous":
+        source = Path(cfg.paths.inlet_transport_properties)
+        shutil.copy2(source, Path(cfg.paths.save_dir) / "inlet_transportProperties")
+        provenance = {"mode": inlet_mode, "source": str(source),
+                      "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                      "resample_period_epochs": int(inlet_resample_period)}
+        (Path(cfg.paths.save_dir) / "inlet_source.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
     set_device_and_seed(cfg.trainer.random_seed)
 
     conditions, input_dim, output_dim = problem(
@@ -143,6 +168,9 @@ def train(cfg: DictConfig):
         diff_step_1=cfg.problem.diff_step_1,
         diff_step_2=cfg.problem.diff_step_2,
         index_dir=cfg.paths.get("index_dir", None),
+        inlet_profile_path=cfg.paths.get("inlet_transport_properties") if inlet_mode == "continuous" else None,
+        mass_n_points=cfg.problem.get("mass_n_points", 3000),
+        mass_n_times=cfg.problem.get("mass_n_times", 4),
     )
 
     model = initialize_aorta_model(cfg, input_dim, output_dim)
@@ -195,7 +223,9 @@ def train(cfg: DictConfig):
     ]
     callbacks.extend(initialize_error_curves(cfg, conditions))
 
-    trainer = Trainer(
+    trainer_class = ContinuousInletTrainer if inlet_mode == "continuous" else Trainer
+    trainer_options = {"inlet_resample_period": inlet_resample_period} if inlet_mode == "continuous" else {}
+    trainer = trainer_class(
         pinn=pinn,
         optimizer=optimizer,
         scheduler=scheduler,
@@ -205,13 +235,24 @@ def train(cfg: DictConfig):
         update_t_every=cfg.trainer.update_t,
         calc_loss=calc_loss,
         callbacks_organizer=CallbacksOrganizer(callbacks),
-        warmup=cfg.trainer.warmup
+        warmup=cfg.trainer.warmup,
+        **trainer_options,
     )
 
     # Model construction (including frozen geometry) consumes different amounts
     # of RNG. Start sampling from the same state for matched-seed comparisons.
     set_seed(cfg.trainer.random_seed)
     trainer.train()
+    summary = {"last_epoch": trainer.current_epoch, "optimizer_steps": trainer.current_epoch + 1,
+               "inlet_mode": inlet_mode, "weighted_final_loss": float(trainer.total_loss),
+               "all_model_parameters_finite": all(bool(torch.isfinite(p).all()) for p in model.parameters())}
+    if inlet_mode == "continuous":
+        scaler = Scaler(4).load(cfg.paths.path_pnt_sc)
+        times = scaler.inverse_transform(conditions[0].points.detach())[:, 3]
+        summary.update({"inlet_extra_refreshes": trainer.inlet_refresh_count,
+                        "inlet_sample_count": len(times), "inlet_unique_times": int(times.unique().numel()),
+                        "inlet_time_min_s": float(times.min()), "inlet_time_max_s": float(times.max())})
+    (Path(cfg.paths.save_dir) / "training_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
