@@ -138,22 +138,9 @@ def initialize_error_curves(cfg, conditions):
             ))
     return callbacks
 
-@hydra.main(config_path="configs", config_name="config_long", version_base=None)
-def train(cfg: DictConfig):
-    inlet_mode, inlet_resample_period = inlet_options(cfg)
-    prepare_paths(cfg)
-    config_save_path = os.path.join(cfg.paths.save_dir, "used_config.yaml")
-    save_config(cfg, config_save_path)
-    if inlet_mode == "continuous":
-        source = Path(cfg.paths.inlet_transport_properties)
-        shutil.copy2(source, Path(cfg.paths.save_dir) / "inlet_transportProperties")
-        provenance = {"mode": inlet_mode, "source": str(source),
-                      "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-                      "resample_period_epochs": int(inlet_resample_period)}
-        (Path(cfg.paths.save_dir) / "inlet_source.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
-    set_device_and_seed(cfg.trainer.random_seed)
 
-    conditions, input_dim, output_dim = problem(
+def initialize_problem(cfg, inlet_mode):
+    return problem(
         cfg.paths.data_path,
         cfg.problem.tmin,
         cfg.problem.tmax,
@@ -173,6 +160,23 @@ def train(cfg: DictConfig):
         mass_n_times=cfg.problem.get("mass_n_times", 4),
     )
 
+
+@hydra.main(config_path="configs", config_name="config_long", version_base=None)
+def train(cfg: DictConfig):
+    inlet_mode, inlet_resample_period = inlet_options(cfg)
+    prepare_paths(cfg)
+    config_save_path = os.path.join(cfg.paths.save_dir, "used_config.yaml")
+    save_config(cfg, config_save_path)
+    if inlet_mode == "continuous":
+        source = Path(cfg.paths.inlet_transport_properties)
+        shutil.copy2(source, Path(cfg.paths.save_dir) / "inlet_transportProperties")
+        provenance = {"mode": inlet_mode, "source": str(source),
+                      "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                      "resample_period_epochs": int(inlet_resample_period)}
+        (Path(cfg.paths.save_dir) / "inlet_source.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
+    set_device_and_seed(cfg.trainer.random_seed)
+
+    conditions, input_dim, output_dim = initialize_problem(cfg, inlet_mode)
     model = initialize_aorta_model(cfg, input_dim, output_dim)
     calc_loss = initialize_regularization(cfg)
 

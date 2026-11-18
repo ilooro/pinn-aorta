@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import torch
+from hydra import compose, initialize_config_dir
 from omegaconf import OmegaConf
 
 from examples.navier_stokes_aorta.run_train import prepare_paths
@@ -50,16 +51,15 @@ class AortaPreflightTest(unittest.TestCase):
         for name in ("data_path", "path_pnt_sc", "wall_distance_checkpoint"):
             self.assertTrue(Path(wall.paths[name]).is_absolute())
 
-    def test_experiment_configs_only_change_geometry_and_output(self):
-        wall = OmegaConf.to_container(OmegaConf.load(CONFIG), resolve=True)
-        plain = OmegaConf.to_container(OmegaConf.load(CONFIG.with_name("config_long_fourier.yaml")), resolve=True)
-        self.assertIsNone(plain["paths"]["wall_distance_checkpoint"])
-        self.assertTrue(wall["paths"]["wall_distance_checkpoint"])
-        self.assertNotEqual(plain["paths"]["save_dir"], wall["paths"]["save_dir"])
-        for cfg in (plain, wall):
-            del cfg["paths"]["wall_distance_checkpoint"], cfg["paths"]["save_dir"]
-            cfg.pop("description", None)
-        self.assertEqual(plain, wall)
+    def test_continuous_inlet_inherits_training_settings(self):
+        with initialize_config_dir(config_dir=str(CONFIG.parent), version_base=None):
+            base = compose(config_name="config_long")
+            continuous = compose(config_name="config_continuous_inlet")
+        self.assertEqual(continuous.inlet.mode, "continuous")
+        self.assertIsNone(continuous.paths.wall_distance_checkpoint)
+        self.assertNotEqual(continuous.paths.save_dir, base.paths.save_dir)
+        for field in ("model", "problem", "optimizer", "scheduler", "regularization", "generator", "trainer"):
+            self.assertEqual(continuous[field], base[field])
 
     def test_missing_checkpoint_fails_before_loading_data(self):
         cfg = self.config()
