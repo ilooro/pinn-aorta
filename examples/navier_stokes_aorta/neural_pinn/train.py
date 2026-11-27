@@ -107,7 +107,7 @@ def physics(net, feat, h, ids, t):
     return loss(mom/10), loss(div/15)
 
 
-def main(a):
+def main(a, *, observation_loader=None, outlet_geometry=None):
     tic = perf_counter()
     torch.set_num_threads(2)
     torch.manual_seed(a.seed)
@@ -127,6 +127,8 @@ def main(a):
                    training_code={p.name:sha(p) for p in files}, nu=NU,
                    hypothesis="A compact shared nonlinear decoder can represent the complete anchor and slope bases while full-field residuals refine its weights.",
                    normalization="Permitted warm weights for latent PCA and supervised native frames for data scales")
+    if observation_loader is not None:
+        cfgfile["normalization"] = "Noisy native measurements for data scales, noisy-only ancestor weights for latent PCA"
     if a.warm_cpu_rng:
         cfgfile["warm_cpu_rng_sha256"] = sha(Path(a.warm_cpu_rng))
     out = a.out
@@ -145,7 +147,11 @@ def main(a):
     st = src["state"]
     cfg = dict(src["config"], main_rank=a.main_rank, slope_rank=a.slope_rank, decoder_width=a.width,
                main_nodes=len(st["coefficients"]), slope_nodes=len(st["background_weights"]))
-    if a.outlet_gate_width:
+    if outlet_geometry is not None:
+        if float(outlet_geometry["width_m"]) != a.outlet_gate_width:
+            raise ValueError("Prepared outlet geometry does not match the requested width")
+        cfg["outlet_gate"] = outlet_geometry
+    elif a.outlet_gate_width:
         from .cap_gate import prepare_outlet_gate
         cfg["outlet_gate"] = prepare_outlet_gate(width_m=a.outlet_gate_width)
     net = FullField(cfg, st)
@@ -184,7 +190,7 @@ def main(a):
         net.load_state_dict(state["weights"])
     del src, st, origin
     net.requires_grad_(True)
-    xyz, obs, dep, _, geom, frames = load_training(a.mode)
+    xyz, obs, dep, _, geom, frames = (load_training(a.mode) if observation_loader is None else observation_loader())
     if list(frames) != expected:
         raise ValueError("Training observations disagree with initializer")
     rng = np.random.default_rng(a.seed)

@@ -33,15 +33,26 @@ def fit(a):
     options={k:str(v) if isinstance(v,Path) else v for k,v in vars(a).items()}
     write_json(a.out/"config.json",dict(options=options,source_sha256=sha(Path(__file__)),start_sha256=sha(a.start),
                                      hypothesis="Constrain the one-sided endpoint time derivatives of the complete neural velocity to Navier-Stokes"))
-    with np.load(SOURCE/"dense/spatial_ids.npz") as g, np.load(SOURCE/"data/geometry.npz") as geo:
-        idx=rng.choice(len(g["point_id"]),a.sites,replace=False)
-        x=np.vstack((g["xyz"][idx],geo["bulk_xyz"]))
-        inlet=geo["inlet_xyz"]
+    stencil_path = getattr(a, "stencil", None)
+    if stencil_path is None:
+        with np.load(SOURCE/"dense/spatial_ids.npz") as g, np.load(SOURCE/"data/geometry.npz") as geo:
+            idx=rng.choice(len(g["point_id"]),a.sites,replace=False)
+            x=np.vstack((g["xyz"][idx],geo["bulk_xyz"]))
+            inlet=geo["inlet_xyz"]
+    else:
+        expected_sha = "a1097b7f928a1e25404b4485cb6285ae71bc929e617ed1060f1e074afa552f3f"
+        if sha(stencil_path) != expected_sha:
+            raise ValueError("Expected the registered field-free slope stencils")
+        with np.load(stencil_path, allow_pickle=False) as sites:
+            x, h = sites["xyz"], sites["h"]
+        stencils = dict(geometry_sha256=expected_sha, geometry_source=str(stencil_path.resolve()),
+                        accepted_sites=len(x), arrays_read=["xyz", "h"])
     with torch.inference_mode():
         d=torch.cat([net.depth(torch.as_tensor(z,device=a.device)) for z in np.array_split(x,len(x)//1024+1)]).cpu().numpy()
-    h=np.clip(.4*np.minimum(d,np.minimum(abs(x[:,2]-inlet[:,2].mean()),np.maximum(2e-6,x[:,2]+.1323))),2e-7,a.h)
-    valid,h,stencils=validate_stencils(x,h)
-    x,h,d=x[valid],h[valid],d[valid]
+    if stencil_path is None:
+        h=np.clip(.4*np.minimum(d,np.minimum(abs(x[:,2]-inlet[:,2].mean()),np.maximum(2e-6,x[:,2]+.1323))),2e-7,a.h)
+        valid,h,stencils=validate_stencils(x,h)
+        x,h,d=x[valid],h[valid],d[valid]
     write_json(a.out/"stencil_audit.json",stencils)
     _,B,f=encode(net,x,a.device)
     accel=np.zeros_like(f[:,:,:3])
@@ -66,6 +77,12 @@ def fit(a):
     raw=accel-np.einsum("nac,ta->ntc",f[:,:,:3],dw)
     amp=np.linalg.norm(raw,axis=2,keepdims=True)
     raw*=a.limit/np.maximum(a.limit,amp)
+    if getattr(a, "accel_radius_mm", 0):
+        from .noisy_anchors.smooth import local_acceleration
+        raw, smoothing = local_acceleration(x, d, raw, a.accel_radius_mm/1000,
+                                            getattr(a, "accel_depth_mm", .8)/1000)
+        smoothing["code_sha256"] = sha(Path(__file__).parent/"noisy_anchors/smooth.py")
+        write_json(a.out/"acceleration_smoothing.json", smoothing)
     weights=(np.clip(d/.00035,.015,1.)**.45).astype("f4")
     used=np.unique(B.indices)
     B=(sparse.diags(weights)@B[:,used]).tocsr()
@@ -96,6 +113,10 @@ def fit(a):
     np.savez_compressed(a.out/"collocation.npz",xyz=x,h=h,known_times=at.cpu().numpy())
     write_json(a.out/"history.json",dict(sites=len(x),elapsed_s=perf_counter()-tic,divergence_rms=np.sqrt((div**2).mean(0)).tolist(),
                                       acceleration_rms=np.sqrt((accel**2).mean((0,2))).tolist()))
+    if "noisy_manifest_sha256" in cfg:
+        write_json(a.out/"freeze.json", dict(model_sha256=sha(a.out/"model.pt"), config_sha256=sha(a.out/"config.json"),
+            noisy_manifest_sha256=cfg["noisy_manifest_sha256"], source_sha256=sha(a.start),
+            elapsed_s=perf_counter()-tic))
 
 
 if __name__=="__main__":
@@ -103,6 +124,12 @@ if __name__=="__main__":
     p.add_argument("start",type=Path)
     p.add_argument("out",type=Path)
     p.add_argument("--device",default="cuda")
+    p.add_argument("--stencil",type=Path,default=argparse.SUPPRESS,
+                   help="Reuse the registered geometry-only native spatial stencil archive")
+    p.add_argument("--accel-radius-mm",type=float,default=argparse.SUPPRESS,
+                   help="Smooth clipped corrections to endpoint accelerations before the slope fit")
+    p.add_argument("--accel-depth-mm",type=float,default=argparse.SUPPRESS,
+                   help="Wall-depth bandwidth for local acceleration smoothing, in mm")
     for k,v in dict(h=.0006,spacing=.0016,limit=40.,gain=.72,ridge=.12).items():
         p.add_argument("--"+k,type=float,default=v)
     for k,v in dict(seed=201145,sites=24000,iterations=35).items():

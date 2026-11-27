@@ -20,6 +20,40 @@ class FullField(NeuralJet):
                                  (2*(len(config["frames"])-1), 4))
         self._decoded = {}
         self.outlet_gate = OutletGate(config["outlet_gate"]) if config.get("outlet_gate") else None
+        if config.get("flux_sections_z"):
+            sections=torch.tensor(config["flux_sections_z"],dtype=torch.float32)
+            self.register_buffer("flux_z",sections)
+            self.flux_amplitude=torch.nn.Parameter(torch.zeros(len(sections)-2,2*(config["slabs"]-1)))
+
+    def flux_spatial_weights(self, z):
+        """C1 interpolation along z, tapering to zero at the extreme section planes."""
+        j=(torch.searchsorted(self.flux_z,z.contiguous())-1).clamp(0,len(self.flux_z)-2)
+        s=((z-self.flux_z[j])/(self.flux_z[j+1]-self.flux_z[j])).clamp(0,1)
+        s=s.square()*(3-2*s)
+        basis=torch.nn.functional.one_hot(j,len(self.flux_z))*(1-s[:,None])
+        basis+=torch.nn.functional.one_hot(j+1,len(self.flux_z))*s[:,None]
+        return basis[:,1:-1]
+
+    def flux_temporal_weights(self,t):
+        n=self.config["slabs"]
+        left,_,s=self.temporal.segment(t.reshape(-1).double())
+        phase=(s*n).clamp(0,n)
+        k=phase.floor().long().clamp(0,n-1)
+        r=(phase-k).to(self.flux_amplitude.dtype)
+        offset=left.argmax(1)*(n-1)
+        w=r.new_zeros(len(r),2*(n-1))
+        for knot,weight in ((k,1-r),(k+1,r)):
+            w.scatter_add_(1,(offset+(knot-1).clamp(0,n-2))[:,None],(weight*((knot>0)&(knot<n)))[:,None])
+        return w
+
+    def flux_temporal_amplitudes(self,t):
+        bound=self.config["flux_gain_bound"]
+        return self.flux_temporal_weights(t) @ (bound*(self.flux_amplitude/bound).tanh()).T
+
+    def velocity_gain(self,z,t):
+        if not hasattr(self,"flux_amplitude"):
+            return torch.ones_like(z)
+        return 1+(self.flux_spatial_weights(z)*self.flux_temporal_amplitudes(t)).sum(1)
 
     def train(self, mode=True):
         self._decoded = {}
@@ -33,10 +67,15 @@ class FullField(NeuralJet):
         features = super().encode(xyz, distance)
         if self.outlet_gate is not None:
             features["outlet_gate"] = self.outlet_gate(xyz)
+        if hasattr(self,"flux_amplitude"):
+            features["flux_z"] = xyz[:,2]
         return features
 
     def decode(self, features, t):
         field = super().decode(features, t)
+        if hasattr(self,"flux_amplitude"):
+            u=field[:,:3]*self.velocity_gain(features["flux_z"],t)[:,None]
+            field=torch.cat((u,field[:,3:]),1)
         if self.outlet_gate is None:
             return field
         return torch.cat((field[:, :3], field[:, 3:] * features["outlet_gate"][:, None]), dim=1)

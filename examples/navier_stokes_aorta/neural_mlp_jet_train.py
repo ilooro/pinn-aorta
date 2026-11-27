@@ -82,7 +82,8 @@ def build_operators(net, x, h, active, device):
     return op(bu), du, dp, op(lap_matrix), tensor(obs), tensor(np.stack(deriv, axis=1)), tensor(lap_data), (depth / .00065).clamp(.025, 1)
 
 
-def physics_terms(net, operators, segment, fraction, time_samples=None, times=None):
+def physics_terms(net, operators, segment, fraction, time_samples=None, times=None,
+                  smoothing=None, strong_fraction=1.):
     B, Gu, Gp, L, obs, deriv, lap, w = operators
     k = net.config["slabs"]
     lo, hi = net.temporal.anchors[segment:segment + 2]
@@ -122,11 +123,15 @@ def physics_terms(net, operators, segment, fraction, time_samples=None, times=No
         grad_p.append(deriv[:, j, :, 3] @ wp.T + Gp[j](coeff[:, :, 3:])[:, :, 0])
         momentum = momentum + u[:, :, j, None] * du
         div = div + du[:, :, j]
-    momentum = momentum + torch.stack(grad_p, dim=2)
+    inertial = momentum
+    momentum = inertial + torch.stack(grad_p, dim=2)
     def penalty(v):
         return 2 * (torch.sqrt(1 + v.square()) - 1)
     mom_loss = (w[:, None, None] * penalty(momentum / 10.)).mean()
     div_loss = (w[:, None] * penalty(div / 15.)).mean()
+    if smoothing is not None:
+        from .noisy_anchors.weak import blend_losses
+        mom_loss, div_loss = blend_losses(momentum, div, mom_loss, div_loss, smoothing, strong_fraction, inertial)
     reg = (coeff[:, :, :3] / .15).square().mean() + (coeff[:, :, 3] / .04).square().mean()
     return mom_loss, div_loss, reg
 
@@ -151,15 +156,26 @@ def midpoint_time_plan(frames, steps, samples):
     return (2*np.asarray(frames)[segment, None]+choices[cols])/200
 
 
-def run(a):
+def run(a, *, registered_noisy_manifest=None):
     start = perf_counter()
     out = a.out
     out.mkdir(parents=True, exist_ok=a.resume)
     torch.set_num_threads(2)
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
-    slopes = torch.load(a.slopes, map_location="cpu", weights_only=True)["state"]
+    saved_slopes = torch.load(a.slopes, map_location="cpu", weights_only=True)
+    slopes = saved_slopes["state"]
     layout = json.loads(a.layout.read_text())["model"]
+    if registered_noisy_manifest is not None:
+        src = saved_slopes["config"]
+        if not a.cold or src.get("noisy_manifest_sha256") != registered_noisy_manifest:
+            raise ValueError("Noisy jet training requires the matching noisy-only slope scaffold and a cold decoder")
+        # The jet region and its sparse spatial support are fixed experimental geometry.
+        # Main/slope layouts and their weights derive from this realization's reconstruction.
+        bg = {k: src["coarse_"+k] for k in ("origin", "shape", "spacing")}
+        layout = dict(src, background_grid=bg,
+                      **{k:layout[k] for k in ("coarse_origin","coarse_shape","coarse_spacing","zlo","zhi","slabs")})
+    del saved_slopes
     cfg = dict(layout, width=a.width, latent_size=a.rank)
     subdivisions = getattr(a, "subdivisions", None)
     time_samples = getattr(a, "time_samples", None)
@@ -182,9 +198,28 @@ def run(a):
     with np.load(a.collocation) as geom:
         active = np.array(geom["active"], dtype="int64")
         x, h = geom["xyz"], geom["h"]
-    if a.points and a.points < len(x):
+    extra_geometry = getattr(a, "extra_geometry", None)
+    jet_spacing = getattr(a, "jet_spacing_mm", None)
+    if jet_spacing is not None:
+        if not a.cold:
+            raise ValueError("Refined jet support requires cold initialization")
+        from .noisy_anchors.whole_jet import resized_layout, active_stencils
+        cfg = resized_layout(cfg, jet_spacing)
+    if extra_geometry is not None:
+        from .noisy_anchors.whole_jet import extend_support
+        if not a.cold:
+            raise ValueError("Extended geometry requires a newly initialized jet")
+        cfg, x, h, active, spatial_audit = extend_support(cfg, x, h, extra_geometry, a.points, a.seed)
+        if not a.resume:
+            np.savez_compressed(out/"whole_support.npz", local_rows=spatial_audit.pop("local_rows"),
+                                global_rows=spatial_audit.pop("global_rows"), active=active)
+            write_json(out/"whole_support.json", dict(**spatial_audit, geometry_sha256=sha(extra_geometry),
+                selection_sha256=sha(out/"whole_support.npz"), code_sha256=sha(Path(__file__).parent/"noisy_anchors/whole_jet.py")))
+    elif a.points and a.points < len(x):
         sample = rng.choice(len(x), a.points, replace=False)
         x, h = x[sample], h[sample]
+    if jet_spacing is not None and extra_geometry is None:
+        active = active_stencils(cfg,x,h)
     pos = normalized_positions(active, cfg["coarse_shape"])
     target = None
     if a.cold:
@@ -259,6 +294,11 @@ def run(a):
     matrices = {name: p for name, p in mlp.named_parameters() if name.startswith("hidden.") and name.endswith(".weight")}
     before = {name: matrix_hash(p) for name, p in matrices.items()} if resume is None else resume["before"]
     operators = build_operators(net, x, h, active, a.device)
+    smoothing = None
+    if getattr(a, "weak_radius_mm", 0):
+        from .noisy_anchors.weak import build_averages
+        smoothing = build_averages(x, operators[-1], a.weak_radius_mm, a.weak_centres,
+                                    a.weak_neighbours, a.seed, out, a.device, a.resume, getattr(a,"curl_weight",0.))
     opt = torch.optim.Adam(mlp.parameters(), lr=a.lr)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.steps, eta_min=.15*a.lr)
     nseg = len(cfg["frames"]) - 1
@@ -274,7 +314,8 @@ def run(a):
         pair = step // nseg
         fraction = training_fraction(pair, rng) if midpoint_plan is None else None
         times = None if midpoint_plan is None else midpoint_plan[step]
-        mom, div, reg = physics_terms(net, operators, seg, fraction, time_samples, times)
+        mom, div, reg = physics_terms(net, operators, seg, fraction, time_samples, times,
+                                      smoothing=smoothing, strong_fraction=getattr(a, "strong_fraction", 1.))
         if step == 0:
             audit = {}
             for key, term in (("momentum", mom), ("continuity", div)):

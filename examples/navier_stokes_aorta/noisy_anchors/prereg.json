@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-27",
+  "parent_protocol": "examples/navier_stokes_aorta/neural10_protocol.json",
+  "parent_protocol_sha256": "0bf1954d4b476d02b3fe5fd91b4789ecd59fed01d06a7aeb9e12ff9de31e052a",
+  "reference_clean_strict_model_sha256": "3e44bcb6cb2b5976ab777764183f756421ef45f79c20a58caf07286dd241e146",
+  "allowed_cfd_frame_ids_for_corruption": [410,415,420],
+  "hidden_frame_ids": [411,412,413,414,416,417,418,419],
+  "independent_time_holdout": [],
+  "noise": {
+    "seed": 20261127,
+    "levels": {"velocity_vector": 0.25, "kinematic_pressure": 0.25},
+    "distribution": "Independent zero-mean standard normal draws across native training points, channels and times, scaled to an exact realized relative L2 norm for each field and frame. One isotropic scale for all three velocity components, separate pressure scale. Repeatable synthetic measurement noise; no clipping, no positive-speed constraint, no pressure shifting.",
+    "support": "Every observation of the 835715 permitted native point IDs per frame, including near-wall observations. Keep coordinates, prescribed inlet and geometric boundary laws intact."
+  },
+  "data_boundary": "Only a dedicated corruption process opens the three true fields to create noisy observation files. The trainers use the noisy files, field-free geometry, prescribed inlet and equation parameters only. Refit coefficients and slopes from scratch, initialize jet anew, fit neural decoders from noisy-only ancestors. No clean-trained teacher, priors, normalizers, weights or predictions. Reuse fixed geometric layout and known boundary conditions. The previous choice of axial jet window was development-informed and is held fixed.",
+  "primary": "One frozen checkpoint: velocity vector and pressure scalar relative L2 error, each strictly below 10% on each hidden frame on the registered 23410 native_lumen controls against the CLEAN reference. Also report reconstructed clean fields at all three observed times on those controls.",
+  "secondary": "100000 projected controls and 2560 held-out near-wall controls in five bands. Clean supplied kinematic pressure gauge (zero outlets, no shift), same scoring protocol across runs.",
+  "initial_experiment": "Three-branch neural PINN; four internal jet knots. Begin with regularized smoothing using noisy observations, restore slopes by the governing equations, fit cold jet and all neural branches. Use prior strict schedule (three anchors plus ten temporal midpoints) with 4.99 ms guard for the first full run.",
+  "feedback": "Compare frozen candidates only in a separate evaluator. If needed adjust noise regularization, prior, spatial or temporal resolution and loss schedule. Report how the development scores informed this. Keep actual noise realization fixed throughout; do not change seed to seek a pass."
+}

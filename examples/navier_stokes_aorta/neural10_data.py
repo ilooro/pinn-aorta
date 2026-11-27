@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from time import sleep
 import xml.etree.ElementTree as ET
 
 import numpy as np
@@ -28,7 +29,16 @@ def read_json(path):
 def write_json(path, data):
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(data, indent=2, allow_nan=False), encoding="utf-8")
-    tmp.replace(path)
+    # A Windows reader can briefly keep the previous log open while the
+    # trainer publishes its next entry. Keep replacement atomic on retry.
+    for attempt in range(8):
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:
+            if attempt==7:
+                raise
+            sleep(.05*(attempt+1))
 
 
 def verify(path, digest):
