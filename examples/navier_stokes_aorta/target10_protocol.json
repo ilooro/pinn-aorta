@@ -1,0 +1,15 @@
+{
+  "objective": "Strictly below 10 percent in vector velocity U and kinematic pressure p on previously viewed hidden frames; report pooled, arithmetic mean and maximum, all frames and wall bands.",
+  "primary_population": "native volume, identical 23410 fixed Sobol controls",
+  "additional_populations": ["100000 official projected controls", "2560 native wall controls at 10 to 500 micrometres"],
+  "strict_all_populations": "All six pooled field errors <10%. Report separately whether all per-frame errors are <10%; never infer this from a pooled error.",
+  "known_tolerance_percentage_points_vs_C": 0.5,
+  "gauge": "fixed physical outlet zero, no fitted offsets",
+  "train_ids": [410,415,420],
+  "proxy": "Endpoint-only independent models: never use midpoint fields or their derivatives to build these models. Evaluate on the reserved 4.15 spatial points. A forward-only forecast from 4.10 to 4.15 is an additional allowed diagnostic. Keep off-grid BC/NS/flux diagnostics and known-anchor accuracy.",
+  "hypotheses": ["smooth physics-informed velocity trained from scratch", "forward incompressible evolution from permitted anchor fields including the prescribed inlet and no-slip wall", "boundary-fitted native finite-volume dynamics, spatial and temporal defect corrections", "geometry-based inertance and unsteady pressure"],
+  "selection": "Use physical parameters and allowed proxy/forecast performance. Among eligible velocity branches prefer lower pooled relative vector error on fixed midpoint projected and near-wall development locations, equal weight for each population; when fresh forward forecasts are available prefer schemes whose velocity reproduces the next allowed anchor. Pressure must be chosen using clean anchor-only proxies and physical boundary evidence. Use training histories, known anchors and independent residuals for neural checkpoints. Freeze exact model components, config, metric definition and digests before a single paired final evaluation. No hidden truth or hidden predictions of other models during training or candidate choice.",
+  "baseline": "C for comparison only. Prior independently trained linear_3600 may supply permitted anchor interpolation and pressure, never substitute its hidden outputs for training labels.",
+  "inputs": "Use physically prescribed inlet waveform and static geometry. New PDE/BC training batches exclude float32 aliases of intermediate CFD times. Intermediate states of a PDE integration are numerical predictions, never CFD labels. No hidden data assimilation.",
+  "report": "One seed, one geometry and one previously viewed time interval. Preserve failures, compare steps/timing, publish known and hidden frame tables and physical diagnostics."
+}

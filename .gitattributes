@@ -1,0 +1,16 @@
+examples/navier_stokes_aorta/interval_*.py text eol=lf
+examples/navier_stokes_aorta/interval_training.py text eol=crlf
+examples/navier_stokes_aorta/three_frame_*.py text eol=lf
+examples/navier_stokes_aorta/dense_native_prepare.py text eol=lf
+examples/navier_stokes_aorta/anchor_*.py text eol=lf
+examples/navier_stokes_aorta/interval_protocol* text eol=lf
+examples/navier_stokes_aorta/target_*.py text eol=lf
+examples/navier_stokes_aorta/solver_*.py text eol=lf
+examples/navier_stokes_aorta/target10_protocol.json text eol=lf
+examples/navier_stokes_aorta/neural10_* text eol=lf
+examples/navier_stokes_aorta/efficient_evaluate.py text eol=lf
+examples/navier_stokes_aorta/neural_mlp_* text eol=lf
+examples/navier_stokes_aorta/neural_mlp_jet_train.py -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+examples/navier_stokes_aorta/neural_mlp_verify*.py -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+# Preserve pinned recipe bytes with any core.autocrlf setting.
+reproduction/** -text

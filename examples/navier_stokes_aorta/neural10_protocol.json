@@ -1,0 +1,31 @@
+{
+  "registered": "2026-11-20, before new experiments",
+  "train_frame_ids": [410, 415, 420],
+  "endpoint_diagnostic_train_frame_ids": [410, 420],
+  "hidden_frame_ids": [411, 412, 413, 414, 416, 417, 418, 419],
+  "frame_id_to_time_s": "frame_id / 100, matched to DataSet timestep and inner/source_<t:.2f>.vtu in inner.pvd",
+  "hidden_status": "Every hidden frame was viewed in a previous experiment. All eight are development feedback here. No independently held-out time remains.",
+  "units": {"xyz": "m", "t": "s", "U": "m/s", "p": "m2/s2"},
+  "pressure_gauge": "Physical supplied kinematic pressure. OpenFOAM fixedValue uniform 0 on outlet1 and outlet2. No shifts of prediction or reference.",
+  "primary": "native_lumen",
+  "controls": {
+    "native_lumen": "23410 fixed Sobol sites. Use original native CFD PointData and fixed native cell vertices and shape-function weights.",
+    "projected_test": "100000 fixed projected test sites per frame, official (frame_id,point_id) assignment. Report independently of the primary population.",
+    "native_wall": "2560 reserved native mesh vertices, 512 per band, 10–25, 25–50, 50–100, 100–200 and 200–500 micrometres. Report independently, also split bulk and projection at 500 micrometres."
+  },
+  "metric": "For every frame and population separately, 100 * sqrt(sum((prediction - reference)^2) / sum(reference^2)). All three velocity components in one Euclidean norm, pressure in its own norm. Physical units and float64 reductions. No pooling across frames to decide success.",
+  "criterion": "One frozen PINN checkpoint must have both U and p strictly below 10% on each of all eight hidden frames on native_lumen. Also record the identical test separately on projected_test and native_wall, every wall band and known frame errors. Wall bands never change the primary sample or weights.",
+  "feedback": "Save immutable config and checkpoint before invoking the evaluator. Only this separate process accesses evaluation fields. Intermediate hidden scores may guide the next hypothesis. Training uses no hidden labels, scalers, projected targets, field-dependent boundary profiles or solver predictions. Physics collocation covers [4.10,4.20], including hidden times independently of their fields.",
+  "sha256_relative_to_multipinn": {
+    "../plots/source_dense_4.10_4.20/inner.pvd": "25de59739d6185ed88bf727fe6461720d11e388e942235cbb19d591a0d0d8738",
+    "../inlet_refine/0/p": "b1b30bc53b072935e9f93c92eb502942ae581ccf662cd6befd85650fb93eebb8",
+    "artifacts/efficient_geometry/sobol.npz": "459a9e698c4a6df0317a6a256703b3d022b35c5c05490416f947e3488a6b4cc5",
+    "artifacts/efficient_geometry/sobol_wall.npz": "01bf1cb2760ddf3a4e12acbe82df62ed10e46e969399275d1cea1920e9612d55",
+    "../data/Aorta_ryzhov_01_refined/near_wall_c/validation_geometry.npz": "95b12fe78e09cc3b260c5b062329733ad751e7ef2510ae3658227c0be60f3a7c",
+    "../data/Aorta_ryzhov_01_refined/index/test_indices_n100k_101t.pth": "7d5dda1daf9450286833b347bbd56eb20488de8c4fd3d2a1b76fc45c35f3b003",
+    "../results/grey/FFNN_Constant_continuous_inlet_AD_near_wall_C/checkpoints/30000.pth": "14384228e2d1964bc2c73f4e9fc1a306552914af6720cbaf0e59ab47fcfd9594",
+    "../results/grey/FFNN_Constant_continuous_inlet_AD_near_wall_C/used_config.yaml": "e7270d8272f695b1e45a10275eda37b1eeac646e226428e17c1423a0355f2da3",
+    "../data/Aorta_ryzhov_01_refined/scalers/pts_scaler_train_[4.1, 4.2].pth": "673ad7729430c1589b16c155b17b30b2bb8ad4acb3366fe7653382761e3af74e",
+    "../data/Aorta_ryzhov_01_refined/scalers/vals_scaler_train_[4.1, 4.2].pth": "f462f7a1862f20f6be95e656c4faf1b44dede32bd9349e3e516c0a095795dd21"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "study": "neural_pinn_20261123",
+  "canonical_protocol": "../neural10_protocol.json",
+  "canonical_sha256": "0bf1954d4b476d02b3fe5fd91b4789ecd59fed01d06a7aeb9e12ff9de31e052a",
+  "allowed_supervised_frame_ids": [
+    410,
+    415,
+    420
+  ],
+  "hidden_development_frame_ids": [
+    411,
+    412,
+    413,
+    414,
+    416,
+    417,
+    418,
+    419
+  ],
+  "never_viewed_hidden_frame_ids": [],
+  "frame_time_seconds": {
+    "410": 4.1,
+    "411": 4.11,
+    "412": 4.12,
+    "413": 4.13,
+    "414": 4.14,
+    "415": 4.15,
+    "416": 4.16,
+    "417": 4.17,
+    "418": 4.18,
+    "419": 4.19,
+    "420": 4.2
+  },
+  "pressure": "Physical supplied kinematic pressure. OpenFOAM fixedValue uniform 0 on outlet1 and outlet2. No shifts of prediction or reference.",
+  "controls": {
+    "native_lumen": "23410 fixed Sobol sites. Use original native CFD PointData and fixed native cell vertices and shape-function weights.",
+    "projected_test": "100000 fixed projected test sites per frame, official (frame_id,point_id) assignment. Report independently of the primary population.",
+    "native_wall": "2560 reserved native mesh vertices, 512 per band, 10–25, 25–50, 50–100, 100–200 and 200–500 micrometres. Report independently, also split bulk and projection at 500 micrometres."
+  },
+  "scoring": "For every frame and population separately, 100 * sqrt(sum((prediction - reference)^2) / sum(reference^2)). All three velocity components in one Euclidean norm, pressure in its own norm. Physical units and float64 reductions. No pooling across frames to decide success.",
+  "success": "One frozen PINN checkpoint must have both U and p strictly below 10% on each of all eight hidden frames on native_lumen. Also record the identical test separately on projected_test and native_wall, every wall band and known frame errors. Wall bands never change the primary sample or weights.",
+  "registered_utc": "2026-11-23T11:41:26.162431+00:00"
+}

@@ -1,0 +1,12 @@
+{
+  "primary_population": "native_lumen",
+  "reference_protocol": "examples/navier_stokes_aorta/neural10_protocol.json",
+  "observation_frames": [410, 415, 420],
+  "development_frames": [411, 412, 413, 414, 416, 417, 418, 419],
+  "independent_unseen_times": [],
+  "criterion": "One frozen model produces all four physical outputs; U and p each have strictly less than 10 percent relative L2 error on every registered intermediate frame.",
+  "pressure_reference": "Kinematic pressure with fixed zero on both outlets; no test-time pressure offsets.",
+  "neural_requirement": "Trainable hidden affine weights and nonlinear hidden activations must contribute to prediction and be updated using residuals of the full predicted fields. Record the gradient or update on a hidden weight from physical loss and evaluate the same model with its neural contribution disabled.",
+  "training_scope": "Observation targets are permitted only at 410, 415, 420. Field-free geometry, the prescribed inlet profile and predictions of a declared frozen surrogate trained on the three admitted observations are permitted. The evaluation cache and hidden CFD fields are reserved for scoring.",
+  "report": ["architecture and parameter counts", "source of all training targets and initialization", "per-frame U and p on native, projected, and wall controls", "physical loss update on hidden layers", "neural-off comparison", "separate checkpoint-only inference", "training and evaluation commands and timing"]
+}

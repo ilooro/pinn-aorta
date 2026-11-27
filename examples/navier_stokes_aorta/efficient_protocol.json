@@ -1,0 +1,19 @@
+{
+  "reference": "FFNN_Constant_continuous_inlet_AD_near_wall_C/checkpoints/30000.pth",
+  "interval_s": [4.10, 4.20],
+  "supervised_frames_s": [4.10, 4.15, 4.20],
+  "hidden_frames_s": [4.11, 4.12, 4.13, 4.14, 4.16, 4.17, 4.18, 4.19],
+  "selection": "Freeze every model before reading official field scores. Report all variants. No refitting, hyperparameter changes or checkpoint selection from the official evaluation.",
+  "primary_comparison": "Compare pooled vector velocity and kinematic pressure relative L2 with C on the hidden projected test, native lumen and native wall layer. Strict field improvement requires all six percentages <= C and lower training cost. Report known-frame accuracy and physical residuals separately on the same predictor.",
+  "physics": "All models share midpoint probes for independent momentum, continuity, wall velocity, prescribed inlet, outlet pressure, net discharge, four cross-sections and two finite-difference spacings.",
+  "labels": "Only official projected train rows at the three supervised times, verified three-frame native near-wall training labels, geometry, physical parameters and prescribed boundary law. Physics between frames is evaluated without interior CFD observations.",
+  "models": {
+    "SmallPINN": ["efficient_pinn", "efficient_pinn_v1/model.pt"],
+    "Reduced": ["efficient_reduced", "efficient_reduced/model.npz"],
+    "Lift": ["efficient_lift", "efficient_lift/model.npz"],
+    "LiftMatched": ["efficient_lift", "efficient_lift_matched/model.npz"],
+    "Warm": ["efficient_warm", "efficient_warm/model.pt"],
+    "WarmPhysics": ["efficient_warm_physics", "efficient_warm_physics/model.pt"],
+    "Continue": ["efficient_continue", "efficient_continue/model.pt"]
+  }
+}

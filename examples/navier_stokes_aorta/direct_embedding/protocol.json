@@ -1,0 +1,19 @@
+{
+  "registered_local_date": "2026-11-27",
+  "base_protocol": "examples/navier_stokes_aorta/neural10_protocol.json",
+  "base_protocol_sha256": "0bf1954d4b476d02b3fe5fd91b4789ecd59fed01d06a7aeb9e12ff9de31e052a",
+  "train_frame_ids": [410, 415, 420],
+  "hidden_development_frame_ids": [411, 412, 413, 414, 416, 417, 418, 419],
+  "independent_hidden_frame_ids": [],
+  "physical_time_seconds": "frame_id / 100",
+  "primary_control": "native_lumen, same 23410 fixed Sobol sites",
+  "additional_controls": ["projected_test, same 100000 sites per frame", "native_wall, same 2560 reserved vertices, 512 per wall-distance band"],
+  "wall_bands_um": [[10,25],[25,50],[50,100],[100,200],[200,500]],
+  "pressure": "Supplied kinematic pressure with zero fixed at outlets, no offsets of prediction or CFD, same reference at all times.",
+  "criterion": "One frozen direct PINN must give both relative L2 errors strictly below 10 percent on native_lumen separately for every hidden frame. Report projected, wall and known-frame results separately.",
+  "reference_three_branch": "Compact20Wall180",
+  "reference_checkpoint_sha256": "a6038b6a62d9d6dbbd67c131d1ea63b93fa599fe7c6ff0df9d5b24722406f3c0",
+  "reference_scores_sha256": "df0edd991ee7a85f7c9fc1248f45879c9cf5ac04331fbdd8931808f8e5538ca4",
+  "selection": "Freeze direct candidates before evaluation. Begin with short random-initialized training. Permitted follow-ups include altered time representation, architecture, budgets and initialization by synthetic predictions of the registered neural teacher. Teacher predictions must never be identified as CFD measurements. Use only allowed observations and physical residuals for PINN fine tuning. No hidden field or derived target may enter a training process.",
+  "inference": "One trainable spatial embedding table and one shared neural decoder emitting all four channels. Checkpoint-only inference in a fresh process."
+}

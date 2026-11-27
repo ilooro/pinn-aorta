@@ -8,6 +8,7 @@ from examples.navier_stokes_aorta.utils import *
 from multipinn.geometry.geometry import Geometry
 from multipinn import *
 from examples.navier_stokes_aorta.inlet_profile import ContinuousInletProfile, continuous_inlet_target
+from examples.navier_stokes_aorta.efficient_derivatives import forward_residual
 
 
 class Area(Geometry):
@@ -77,16 +78,86 @@ def get_points_and_normals(dir):
     return (torch.from_numpy(r).float().cuda() for r in (pts, normals))
 
 
+def reverse_residual(model, arg, *args, point_scaler, val_scaler, momentum_scale=1, continuit_scale=1,
+                     viscosity=0.0035 / 1040, apply_scaling=True):
+    f = model(arg)
+    u_s, v_s, w_s, p_s = unpack(f)
+
+    # Получаем std (стандартные отклонения) из скалеров
+    Lx_std, Ly_std, Lz_std, Lt_std = point_scaler.std
+    u_std, v_std, w_std, p_std = val_scaler.std
+
+    # --- Chain Rule for 1st derivatives ---
+    # d(scaled_output) / d(scaled_input)
+
+    u_x_s, u_y_s, u_z_s, u_t_s = unpack(grad(u_s, arg))
+    v_x_s, v_y_s, v_z_s, v_t_s = unpack(grad(v_s, arg))
+    w_x_s, w_y_s, w_z_s, w_t_s = unpack(grad(w_s, arg))
+    p_x_s, p_y_s, p_z_s, p_t_s = unpack(grad(p_s, arg))
+
+    # d(u*)/d(x) = ( d(u_s)/d(x_s) ) * ( u_std / Lx_std )
+    u_x = u_x_s * u_std / Lx_std
+    v_x = v_x_s * v_std / Lx_std
+    w_x = w_x_s * w_std / Lx_std
+    p_x = p_x_s * p_std / Lx_std
+
+    u_y = u_y_s * u_std / Ly_std
+    v_y = v_y_s * v_std / Ly_std
+    w_y = w_y_s * w_std / Ly_std
+    p_y = p_y_s * p_std / Ly_std
+
+    u_z = u_z_s * u_std / Lz_std
+    v_z = v_z_s * v_std / Lz_std
+    w_z = w_z_s * w_std / Lz_std
+    p_z = p_z_s * p_std / Lz_std
+
+    u_t = u_t_s * u_std / Lt_std
+    v_t = v_t_s * v_std / Lt_std
+    w_t = w_t_s * w_std / Lt_std
+
+    # --- Chain Rule for 2nd derivatives ---
+    u_xx_s, _, _, _ = unpack(grad(u_x_s, arg))
+    v_xx_s, _, _, _ = unpack(grad(v_x_s, arg))
+    w_xx_s, _, _, _ = unpack(grad(w_x_s, arg))
+
+    _, u_yy_s, _, _ = unpack(grad(u_y_s, arg))
+    _, v_yy_s, _, _ = unpack(grad(v_y_s, arg))
+    _, w_yy_s, _, _ = unpack(grad(w_y_s, arg))
+
+    _, _, u_zz_s, _ = unpack(grad(u_z_s, arg))
+    _, _, v_zz_s, _ = unpack(grad(v_z_s, arg))
+    _, _, w_zz_s, _ = unpack(grad(w_z_s, arg))
+
+    # d^2(u*)/d(x^2) = ( d^2(u_s)/d(x_s^2) ) * ( u_std / Lx_std**2 )
+    laplace_u = (u_xx_s * u_std / Lx_std**2) + (u_yy_s * u_std / Ly_std**2) + (u_zz_s * u_std / Lz_std**2)
+    laplace_v = (v_xx_s * v_std / Lx_std**2) + (v_yy_s * v_std / Ly_std**2) + (v_zz_s * v_std / Lz_std**2)
+    laplace_w = (w_xx_s * w_std / Lx_std**2) + (w_yy_s * w_std / Ly_std**2) + (w_zz_s * w_std / Lz_std**2)
+
+    u, v, w, p = unpack(val_scaler.inverse_transform(f))
+
+    # Navier-Stockes
+    eq1 = (u_t + u * u_x + v * u_y + w * u_z) + p_x - viscosity * laplace_u
+    eq2 = (v_t + u * v_x + v * v_y + w * v_z) + p_y - viscosity * laplace_v
+    eq3 = (w_t + u * w_x + v * w_y + w * w_z) + p_z - viscosity * laplace_w
+    eq4 = u_x + v_y + w_z
+
+    if not apply_scaling:
+        return [eq1, eq2, eq3, eq4]
+    return [eq1 * momentum_scale, eq2 * momentum_scale, eq3 * momentum_scale, eq4 * continuit_scale]
+
+
 def problem(mesh_data_dir, tmin, tmax, known_times,
             path_pnt_sc, path_val_sc,
             is_num_diff=True, noise_level=0.,
             momentum_scale=1, continuit_scale=1, inlet_scale=1, diff_step_1=1e-3, diff_step_2=3e-3,
-            index_dir=None, inlet_profile_path=None, mass_n_points=3000, mass_n_times=4):
+            index_dir=None, inlet_profile_path=None, mass_n_points=3000, mass_n_times=4, derivative_backend=None):
     
     input_dim = 4
     output_dim = 4
     mu = 0.0035
     rho = 1040
+    if derivative_backend not in (None, "forward_laplacian"):
+        raise ValueError("problem.derivative_backend must be null or forward_laplacian")
     if mass_n_points < 1 or mass_n_times < 1:
         raise ValueError("Mass-conservation sampling budgets must be positive")
 
@@ -197,71 +268,6 @@ def problem(mesh_data_dir, tmin, tmax, known_times,
             return [eq1, eq2, eq3, eq4]
         return [eq1 * momentum_scale, eq2 * momentum_scale, eq3 * momentum_scale, eq4 * continuit_scale]
 
-    def inner(model, arg, *args, apply_scaling=True):
-        f, u_s, v_s, w_s, p_s, x_s, y_s, z_s, t_s = basic_symbols(model, arg)
-
-        # Получаем std (стандартные отклонения) из скалеров
-        Lx_std, Ly_std, Lz_std, Lt_std = point_scaler.std
-        u_std, v_std, w_std, p_std = val_scaler.std
-        
-        # --- Chain Rule for 1st derivatives ---
-        # d(scaled_output) / d(scaled_input)
-
-        u_x_s, u_y_s, u_z_s, u_t_s = unpack(grad(u_s, arg))
-        v_x_s, v_y_s, v_z_s, v_t_s = unpack(grad(v_s, arg))
-        w_x_s, w_y_s, w_z_s, w_t_s = unpack(grad(w_s, arg))
-        p_x_s, p_y_s, p_z_s, p_t_s = unpack(grad(p_s, arg))
-        
-        # d(u*)/d(x) = ( d(u_s)/d(x_s) ) * ( u_std / Lx_std )
-        u_x = u_x_s * u_std / Lx_std
-        v_x = v_x_s * v_std / Lx_std
-        w_x = w_x_s * w_std / Lx_std
-        p_x = p_x_s * p_std / Lx_std
-        
-        u_y = u_y_s * u_std / Ly_std
-        v_y = v_y_s * v_std / Ly_std
-        w_y = w_y_s * w_std / Ly_std
-        p_y = p_y_s * p_std / Ly_std
-        
-        u_z = u_z_s * u_std / Lz_std
-        v_z = v_z_s * v_std / Lz_std
-        w_z = w_z_s * w_std / Lz_std
-        p_z = p_z_s * p_std / Lz_std
-        
-        u_t = u_t_s * u_std / Lt_std
-        v_t = v_t_s * v_std / Lt_std
-        w_t = w_t_s * w_std / Lt_std
-
-        # --- Chain Rule for 2nd derivatives ---
-        u_xx_s, _, _, _ = unpack(grad(u_x_s, arg))
-        v_xx_s, _, _, _ = unpack(grad(v_x_s, arg))
-        w_xx_s, _, _, _ = unpack(grad(w_x_s, arg))
-
-        _, u_yy_s, _, _ = unpack(grad(u_y_s, arg))
-        _, v_yy_s, _, _ = unpack(grad(v_y_s, arg))
-        _, w_yy_s, _, _ = unpack(grad(w_y_s, arg))
-
-        _, _, u_zz_s, _ = unpack(grad(u_z_s, arg))
-        _, _, v_zz_s, _ = unpack(grad(v_z_s, arg))
-        _, _, w_zz_s, _ = unpack(grad(w_z_s, arg))
-
-        # d^2(u*)/d(x^2) = ( d^2(u_s)/d(x_s^2) ) * ( u_std / Lx_std**2 )
-        laplace_u = (u_xx_s * u_std / Lx_std**2) + (u_yy_s * u_std / Ly_std**2) + (u_zz_s * u_std / Lz_std**2)
-        laplace_v = (v_xx_s * v_std / Lx_std**2) + (v_yy_s * v_std / Ly_std**2) + (v_zz_s * v_std / Lz_std**2)
-        laplace_w = (w_xx_s * w_std / Lx_std**2) + (w_yy_s * w_std / Ly_std**2) + (w_zz_s * w_std / Lz_std**2)
-
-        u, v, w, p = unpack(val_scaler.inverse_transform(f))
-
-        # Navier-Stockes
-        eq1 = (u_t + u * u_x + v * u_y + w * u_z) + p_x - mu / rho * laplace_u
-        eq2 = (v_t + u * v_x + v * v_y + w * v_z) + p_y - mu / rho * laplace_v
-        eq3 = (w_t + u * w_x + v * w_y + w * w_z) + p_z - mu / rho * laplace_w
-        eq4 = u_x + v_y + w_z
-
-        if not apply_scaling:
-            return [eq1, eq2, eq3, eq4]
-        return [eq1 * momentum_scale, eq2 * momentum_scale, eq3 * momentum_scale, eq4 * continuit_scale]
-
     def walls(model, arg, *args):
         f, u_s, v_s, w_s, p_s, x, y, z, t = basic_symbols(model, arg)
         return [u_s - u_zero_scaled, v_s - v_zero_scaled, w_s - w_zero_scaled]
@@ -336,13 +342,22 @@ def problem(mesh_data_dir, tmin, tmax, known_times,
     inlet_geometry = (Area(inlet_pts, values=torch.hstack((inlet_vals, torch.full_like(inlet_vals[:, [0]], torch.nan))))
                       if inlet_profile is None else AreaRandomTime(inlet_pts[:, :3], tmin_s, tmax_s))
     print("inlet mode:", "discrete" if inlet_profile is None else f"continuous ({inlet_profile_path})")
+    residual = inner_num
+    if derivative_backend is not None or not is_num_diff:
+        exact = forward_residual if derivative_backend == "forward_laplacian" else reverse_residual
+        def inner(model, arg, *args, apply_scaling=True):
+            return exact(model, arg, *args, point_scaler=point_scaler, val_scaler=val_scaler,
+                         viscosity=mu / rho, momentum_scale=momentum_scale, continuit_scale=continuit_scale,
+                         apply_scaling=apply_scaling)
+
+        residual = inner
     pde = [
         Condition(inlet, inlet_geometry), # 0: Inlet data / analytic velocity at random times
         Condition(walls,   AreaRandomTime(wall_pts, tmin_s, tmax_s)), # 1: Wall (u*=0)
         Condition(outlet,    AreaRandomTime(outlet_pts, tmin_s, tmax_s, values=outlet_normals)), # 2: Outlet (p*=0)
         Condition(data, BalancedTimeArea(init_pts, values=init_vals)), # 3: Initial/data
         Condition(mass_conservation, AreaRandomTime(outlet_pts, tmin_s, tmax_s)), # 4: mass
-        Condition((inner_num if is_num_diff else inner), AreaRandomTime(inner_pts, tmin_s, tmax_s, fixed_space=True)), # 5: PDE
+        Condition(residual, AreaRandomTime(inner_pts, tmin_s, tmax_s, fixed_space=True)), # 5: PDE
     ]
 
     # Diagnostics can bypass residual scaling without changing training equations.

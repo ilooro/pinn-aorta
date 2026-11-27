@@ -173,3 +173,15 @@ outputs*
 artifacts/
 *.dat
 *.mph
+
+# Local simulation data and generated training products
+/artifacts/
+/results/
+/data/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npz
+*.npy
+*.vtu

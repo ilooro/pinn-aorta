@@ -76,6 +76,21 @@ def _collect_vtp_data(paths, field_names, device, indices=None, metadata=None):
     return tuple(torch.from_numpy(np.vstack(values)).float().to(device) for values in arrays)
 
 
+def known_frame_paths(pattern, known_times, eps):
+    paths = sorted(glob.glob(str(pattern)), key=frame_time)
+    selected = []
+    if known_times is None or len(known_times) == 0:
+        raise ValueError("known_times must contain at least one time")
+    for t in known_times:
+        matches = [path for path in paths if abs(frame_time(path) - float(t)) < eps]
+        if len(matches) != 1:
+            raise ValueError(f"Expected exactly one CFD frame for t={t}, found {len(matches)}")
+        if matches[0] in selected:
+            raise ValueError(f"Duplicate requested time: {t}")
+        selected.append(matches[0])
+    return sorted(selected, key=frame_time)
+
+
 def get_vtp_data(dir, field_names, known_times, *, split="train", index_dir=None, device=None, eps=1e-4):
     """Load exactly the reserved rows at each known time, without random subsampling.
 
@@ -86,20 +101,11 @@ def get_vtp_data(dir, field_names, known_times, *, split="train", index_dir=None
     if split not in ("train", "test"):
         raise ValueError("split must be 'train' or 'test'")
     indices = train if split == "train" else test
-    paths = sorted(glob.glob(str(dir)), key=frame_time)
-    selected = []
-    if known_times is None or len(known_times) == 0:
-        raise ValueError("known_times must contain at least one time")
-    for t in known_times:
-        matches = [path for path in paths if abs(frame_time(path) - float(t)) < eps]
-        if len(matches) != 1:
-            raise ValueError(f"Expected exactly one CFD frame for t={t}, found {len(matches)}")
-        if matches[0] in selected:
-            raise ValueError(f"Duplicate requested time: {t}")
-        if time_key(frame_time(matches[0])) not in indices:
-            raise ValueError(f"No {split} indices for t={t}")
-        selected.append(matches[0])
-    return _collect_vtp_data(sorted(selected, key=frame_time), field_names, device, indices, metadata)
+    selected = known_frame_paths(dir, known_times, eps)
+    for path in selected:
+        if time_key(frame_time(path)) not in indices:
+            raise ValueError(f"No {split} indices for {path}")
+    return _collect_vtp_data(selected, field_names, device, indices, metadata)
 
 
 def get_inlet_data(dir, tmin, tmax, *, device=None, eps=1e-4):
@@ -115,18 +121,25 @@ def print_stat(data: torch.Tensor, name=""):
     print("  min", " ".join(f"{v:.2e}" for v in data.min(0).values))
     print("  max", " ".join(f"{v:.2e}" for v in data.max(0).values))
 
+def geometry_points(path):
+    reader = pv.get_reader(path)
+    reader.disable_all_point_arrays()
+    reader.disable_all_cell_arrays()
+    return np.asarray(reader.read().points)
+
+
 def get_domain(base_dir, tmin, tmax, known_times, eps=1e-4, noise_level=0., *, index_dir=None, device=None, inlet_profile=None):
     train_indices, metadata, test_indices = load_index_splits(base_dir, index_dir)
     inner_pts = load_pde_points(base_dir, metadata)
-    reference_path = next(Path(base_dir, "data_inner").glob("field_*.vtp"))
-    reference = np.asarray(extract_polydata_points(read_vtp(str(reference_path))), dtype=np.float32)
+    reference_path = known_frame_paths(Path(base_dir, "data_inner/field_*.vtp"), known_times, eps)[0]
+    reference = np.asarray(geometry_points(reference_path), dtype=np.float32)
     if points_hash(reference) != metadata["cfd_points_sha256"]:
         raise ValueError(f"CFD coordinates/order changed: {reference_path}")
     validate_spatial_separation(reference, inner_pts, train_indices, test_indices, metadata["coordinate_tolerance_m"])
 
-    wall_pts = extract_polydata_points(read_vtp(os.path.join(base_dir, "wall/aortaWall_pts.vtp")))
-    outlet1_pts = extract_polydata_points(read_vtp(os.path.join(base_dir, "outlet/outlet1_sobol.vtp")))
-    outlet2_pts = extract_polydata_points(read_vtp(os.path.join(base_dir, "outlet/outlet2_sobol.vtp")))
+    wall_pts = geometry_points(Path(base_dir, "wall/aortaWall_pts.vtp"))
+    outlet1_pts = geometry_points(Path(base_dir, "outlet/outlet1_sobol.vtp"))
+    outlet2_pts = geometry_points(Path(base_dir, "outlet/outlet2_sobol.vtp"))
     outlet_pts = np.vstack((outlet1_pts, outlet2_pts))
 
     device = device if device is not None else ("cuda" if torch.cuda.is_available() else "cpu")

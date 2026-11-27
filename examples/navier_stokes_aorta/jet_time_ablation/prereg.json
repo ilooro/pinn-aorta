@@ -1,0 +1,16 @@
+{
+  "registered_local_date": "2026-11-27",
+  "three_branch_baseline": "Compact20Wall180",
+  "baseline_sha256": "a6038b6a62d9d6dbbd67c131d1ea63b93fa599fe7c6ff0df9d5b24722406f3c0",
+  "protocol": "examples/navier_stokes_aorta/neural10_protocol.json",
+  "protocol_sha256": "0bf1954d4b476d02b3fe5fd91b4789ecd59fed01d06a7aeb9e12ff9de31e052a",
+  "train": [410,415,420],
+  "development_hidden": [411,412,413,414,416,417,418,419],
+  "independent_time_holdout": [],
+  "metric": "Same per-frame vector-velocity and scalar kinematic-pressure relative L2 in percent; native_lumen primary, native_wall five bands and projected_test supplementary. Supplied outlet gauge, no shifts. Two strict thresholds <10% on all eight native_lumen frames.",
+  "diagnostics_without_retraining": "Sample only the frozen baseline's piecewise linear jet at the nested K=6 and K=3 temporal lattices per 0.05 s half. Keep all other weights, the boundary conditions and the evaluation times fixed. Assess the full field.",
+  "joint_time_control": "Take original 12-subinterval cold-jet initializer; rerun the 40+40 coefficient warm-up and 180 joint steps, original hyperparameters, seed and spatial stencils. In the physics batch keep the allowed times and replace the eight designated hidden times by interior probes. Screen central times and temporal derivative probes for coincidence with hidden times. Compare to original.",
+  "matched_training": "Cold jet with 3 versus 12 subdivisions per half; same permitted frozen anchor/slope scaffold, random seed 20261123, 54000 geometry sites and 1600 updates, identical absolute-time physics queries, 12 per update, using the original jet phase schedule (audit for exact hidden times). Then same off-grid joint training for 180 updates. No teacher trajectories or hidden CFD fields enter either training. Reuse the registered 12-subinterval initializer where identical, and check reproduction. Compare final frozen checkpoints on all frames and wall bands.",
+  "primary_contrast": "K3 off-grid trained vs K12 off-grid trained. Secondary comparisons isolate post-training temporal thinning and the role of explicit evaluation-time physics queries in final joint training.",
+  "data_separation": "Freeze weights before the standard evaluator. Only it may open hidden CFD fields. Geometry-only inspection and timestamp inventory are allowed."
+}

@@ -46,12 +46,16 @@ def load_inputs(args):
         cfg.paths[field] = str(args.data_dir.resolve() / "scalers" / Path(cfg.paths[field]).name)
     cfg.paths.inlet_transport_properties = str(args.data_dir.resolve() / "inlet/cont_param/transportProperties")
     cfg.paths.save_dir = str(args.output_dir.resolve())
+    if args.forward_laplacian:
+        cfg.problem.derivative_backend = "forward_laplacian"
     prepare_paths(cfg)
 
     pool_dir = args.data_dir / "near_wall_c"
     signature = source["training_signature"]
     verify_file(cfg.paths.path_pnt_sc, "673ad7729430c1589b16c155b17b30b2bb8ad4acb3366fe7653382761e3af74e")
     for name, expected in signature["pool_files"].items():
+        if args.no_field_validation and name == "validation_fields.npz":
+            continue
         verify_file(pool_dir / name, expected)
     manifest = json.loads((pool_dir / "manifest.json").read_text(encoding="utf-8"))
     verify_file(args.data_dir / "index/pde_indices_n600k.pth", manifest["pde_indices_sha256"])
@@ -127,6 +131,17 @@ def run(args):
         model, optimizer, scheduler = restore_model(cfg, checkpoint)
         check_velocity(velocity, data, native, rows, ps, vs)
         check_batches(model.eval(), velocity, pressure, data, signature["num_batches"])
+        if args.forward_laplacian:
+            from examples.navier_stokes_aorta.efficient_derivatives import forward_residual
+            from examples.navier_stokes_aorta.problem_norm_nn import reverse_residual
+            points = source["sampling_state"][-1]["points"][:16].double().requires_grad_()
+            model.double()
+            for scaler in (ps, vs):
+                scaler.mean, scaler.std = scaler.mean.double(), scaler.std.double()
+            ref = torch.stack(reverse_residual(model, points, point_scaler=ps, val_scaler=vs))
+            fast = torch.stack(forward_residual(model, points, point_scaler=ps, val_scaler=vs))
+            torch.testing.assert_close(fast, ref, rtol=1e-8, atol=1e-8)
+            print("Forward Laplacian agrees with nested AD on 16 restored PDE points (float64).")
         adam_steps = {int(state["step"].item()) for state in optimizer.state.values()}
         print(f"All {signature['num_batches']} supervised batches verified. Adam steps {sorted(adam_steps)}, "
               f"LR {scheduler.get_last_lr()[0]:.12g}, absolute epoch {checkpoint['absolute_epoch']}. Optimizer updates: 0.")
@@ -165,15 +180,18 @@ def run(args):
         "source": str(args.source_dir.resolve()), "source_sha256": SOURCE_SHA256, "labels_sha256": LABEL_SHA256,
         "replacement_seed": REPLACEMENT_SEED, "alpha": LAYER_ALPHA, "gradient_penalty": False,
         "resume": str(args.resume.resolve()) if args.resume else None, "cuda_seed_override": args.cuda_seed,
+        "derivative_backend": cfg.problem.get("derivative_backend") or "nested_ad",
+        "field_validation": not args.no_field_validation,
         "start_epoch": start, "updates": args.steps, "initial_lr": optimizer.param_groups[0]["lr"],
     }
     (args.output_dir / "experiment.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
     np.savez_compressed(args.output_dir / "velocity_rows.npz", times=native["times"].numpy(),
                         source_rows=rows.numpy(), native_vertex_ids=native["vertex_ids"].numpy())
-    with np.load(pool_dir / "validation_fields.npz") as archive:
-        fields = dict(archive)
-    metrics = args.output_dir / "near_wall_velocity.csv"
-    score_layer(metrics, start, model, fields, ps, vs, cfg.problem.known_times)
+    if not args.no_field_validation:
+        with np.load(pool_dir / "validation_fields.npz") as archive:
+            fields = dict(archive)
+        metrics = args.output_dir / "near_wall_velocity.csv"
+        score_layer(metrics, start, model, fields, ps, vs, cfg.problem.known_times)
     for step in range(1, args.steps + 1):
         epoch = start + step
         loss = update(pinn, layer, optimizer, weights, signature, epoch)
@@ -182,7 +200,8 @@ def run(args):
             print(f"Epoch {epoch}, loss {loss:.6g}, LR {scheduler.get_last_lr()[0]:.6g}", flush=True)
         if step % cfg.visualization.save_period == 0 or step == args.steps:
             save_checkpoint(snapshots / f"{epoch}.pth", pinn, layer, optimizer, scheduler, rows, epoch)
-            score_layer(metrics, epoch, model, fields, ps, vs, cfg.problem.known_times)
+            if not args.no_field_validation:
+                score_layer(metrics, epoch, model, fields, ps, vs, cfg.problem.known_times)
 
 
 def main():
@@ -194,6 +213,8 @@ def main():
     parser.add_argument("--resume", type=Path, help="Continue this experiment into a new output directory")
     parser.add_argument("--check-data", action="store_true", help="Verify all supervised batches on CPU and exit")
     parser.add_argument("--cuda-seed", type=int, help="Explicitly start a new CUDA random stream")
+    parser.add_argument("--forward-laplacian", action="store_true", help="Use exact forward FFNN coordinate derivatives")
+    parser.add_argument("--no-field-validation", action="store_true", help="Skip reading and scoring held-out fields")
     args = parser.parse_args()
     if args.steps < 1:
         parser.error("--steps must be positive")

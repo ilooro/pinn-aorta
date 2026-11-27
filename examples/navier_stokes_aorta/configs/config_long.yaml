@@ -4,6 +4,8 @@ problem:
   tmax: 4.2
   known_times: [4.1, 4.15, 4.2]
   is_num_diff: True
+  # null preserves is_num_diff. forward_laplacian selects exact AD for a plain FFNN.
+  derivative_backend: null
   normalize: True
   noise_level: 0.
   diff_step_1: 1e-3

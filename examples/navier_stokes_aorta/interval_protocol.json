@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "reference": "FFNN_Constant_continuous_inlet_AD_near_wall_C/checkpoints/30000.pth",
+  "train_frame_keys": [410, 415, 420],
+  "two_anchor_diagnostic_keys": [410, 420],
+  "frame_key_unit_s": 0.01,
+  "excluded_training_timestamps_only_s": [4.11, 4.12, 4.13, 4.14, 4.16, 4.17, 4.18, 4.19],
+  "fresh_hidden_frames": [],
+  "unit_convention": {"xyz": "m", "time": "s", "velocity": "m/s", "pressure": "kinematic m^2/s^2, fixed zero at both outlets; no recentering"},
+  "main_populations": ["official 100000 projected test IDs", "23410 native volume Sobol sites", "2560 held-out native vertices, 10 to 500 micrometres"],
+  "success_criteria": {
+    "hidden_pooled": "Strict decrease versus C of each of the six pooled relative L2 values (U and p in all three populations).",
+    "hidden_frame_distribution": "Strict decrease versus C of the arithmetic mean and maximum per-frame relative L2 for both U and p in native volume.",
+    "known": "In every anchor frame and every main population, each relative L2 may increase by at most 0.50 percentage point versus C.",
+    "aggregation": "Sums of squared vector-velocity or scalar-pressure errors divided by sums of squared references, square root. Frame means weight frames equally. Report absolute vector and scalar RMS, individual frame errors and five wall bands."
+  },
+  "candidate_selection": {
+    "allowed_information": "Three allowed frames, held development spatial IDs, off-grid physical diagnostics and comparison at the withheld 4.15 s of separately trained two-anchor models. Historical CFD results informed hypothesis design. No new hidden predictions scored before freeze.",
+    "controls": "Shared starting weights, seed, physics batch size, step budget and optimizer schedule for matched short trials. Compare distribution of interior versus wall collocation. Test pressure representation on shared starting weights at known times and by momentum diagnostics. Extend the best eligible short run.",
+    "ranking": "Use a development score of 0.35 times projected development velocity relative-L2 ratio to C, 0.35 times native layer development velocity relative-L2 ratio, 0.15 times projected development pressure ratio and 0.15 times layer momentum RMS ratio at fixed independent off-grid coordinates. Pool across times in each term. Prefer checkpoints meeting C+0.50 percentage point on projected development U and p per known frame. If none passes, minimize the largest excess before the score. Ties prefer fewer steps. Log bulk momentum RMS for the pressure ablation. A frozen direct-C pressure head is an ablation only since it reproduces reference pressure identically and cannot strictly improve it. Use the two-anchor withheld midpoint to assess sensitivity of the prescribed-pressure hypothesis. Among otherwise eligible representations on identical anchor fields, prefer lower independent bulk momentum RMS.",
+    "freeze": "Save exact checkpoint, loader, metric definitions, input and configuration hashes and selection evidence before running paired final evaluation. Evaluate only C and the chosen predictor on the eight previously viewed frames, once. No post-evaluation refinement."
+  }
+}

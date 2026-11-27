@@ -1,0 +1,9 @@
+{
+  "registration": "Additional diagnostic specified after frozen thinning K3/K6 scores and the geometry/time audit, before training either stage of this candidate. The original matched continuous-time comparison remains the primary analysis.",
+  "reason": "Excluding exact timestamps alone leaves uniformly sampled PDE queries within microseconds of a scoring frame. Test a finite exclusion of almost five milliseconds.",
+  "layout": "K=3 per 0.05 s half; four internal jet knots as in matched K3, unchanged spatial scaffolds and budgets.",
+  "times": "Use only 4.10, 4.15, 4.20 and the ten midpoints 4.105 + j*0.01, j=0..9, for the jet and joint PDE centres and joint boundary losses. Velocity temporal differencing also queries a one-sided shift of 10 microseconds. The prescribed inlet law remains an independent boundary input.",
+  "cold": "Seed 20261123, 54000 spatial sites, 12 PDE time queries per update with repetitions on the finite midpoint/anchor set, 1600 updates.",
+  "joint": "Same 40+40 coefficient warm-up, 2048 geometric stencils, 96 PDE queries per update, 180 updates, observed CFD at 410/415/420 only. All hidden times and their neighbourhoods held out of physical field queries.",
+  "evaluation": "All eleven frames, same registered native controls, outlet gauge and per-frame relative L2 metrics. Compare against matched K3 with continuous physics times, plus the historical baseline. This is a joint intervention on the temporal sampling density and placement."
+}

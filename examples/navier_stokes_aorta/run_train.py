@@ -140,6 +140,12 @@ def initialize_error_curves(cfg, conditions):
 
 
 def initialize_problem(cfg, inlet_mode):
+    backend = cfg.problem.get("derivative_backend")
+    if backend == "forward_laplacian" and (
+        cfg.model.type != "FFNN" or cfg.paths.get("wall_distance_checkpoint")
+        or cfg.get("temporal_basis", {}).get("enabled", False)
+    ):
+        raise ValueError("forward_laplacian supports the plain four-input FFNN")
     return problem(
         cfg.paths.data_path,
         cfg.problem.tmin,
@@ -158,6 +164,7 @@ def initialize_problem(cfg, inlet_mode):
         inlet_profile_path=cfg.paths.get("inlet_transport_properties") if inlet_mode == "continuous" else None,
         mass_n_points=cfg.problem.get("mass_n_points", 3000),
         mass_n_times=cfg.problem.get("mass_n_times", 4),
+        derivative_backend=backend,
     )
 
 
