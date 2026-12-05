@@ -1,0 +1,72 @@
+{
+  "python": "3.13.5",
+  "torch": "2.7.1+cu128",
+  "gpu": "NVIDIA GeForce RTX 2060",
+  "numpy": "2.1.2",
+  "scipy": "1.16.0",
+  "recipe_sha256": "417779e217d0bea7dc3c579ad2f3dcc6ecab79107b121a9bfa1078e6b3ce58aa",
+  "baseline_score_max_abs_difference_pp": {
+    "U_pct": 0.0,
+    "p_pct": 0.0
+  },
+  "fresh_clean": {
+    "observation_sha256": "93d71336373d809e5e23b1687915a8ba74d5976c5a17e5a6961f9695477b7679",
+    "observation_files_sha256": {
+      "frame_410.npz": "022c3780c5bbbc6954c36317efc419f6c4df83bcf4bc9215f05320616b63d346",
+      "frame_415.npz": "2f2592429ff2c60fdc4aee91e165fd4ef74943a9f7c067038c550fe57c68f2b2",
+      "frame_420.npz": "8c3dea4ba6ba19fa114a527b7c05e1a2a61d83f4ab85fef771b38145e421468f",
+      "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+      "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+      "spatial.npz": "c1ef2635a8790df7209b45093c72de7e1eb5b2a735f8a548665cd950e54611ab"
+    },
+    "identical_spatial_checkpoint_sha256": {
+      "fit": "41eb808dcf8c6ea57d040524a6297fe5e040d238953d71e07ef65ca2fd8b0ab5",
+      "pressure": "96aed74bc5d69ca3524029e4f8bdd01181df7f71675aa04e5eb506d38d52f9c7",
+      "slopes": "3403d547bf9611cf96d5d612a838085b40f8f4c5a5f057fcf2ef7382a9c55005",
+      "solenoidal": "e7194e670eeb2b491fae62ed9aa403bea0c4dfd1ea9190a7ae482343160a2be0"
+    },
+    "full_train_elapsed_s": 484.2613407000001,
+    "stage_elapsed_s": {
+      "fit": 153.5902297,
+      "pressure": 25.387377300000026,
+      "slopes": 60.061492300000054,
+      "solenoidal": 71.30099689999997,
+      "final": 173.92124450000006
+    },
+    "final_model_sha256": "a028da553a62353f9ceb69ad74e24f6f5926c140f1d04b3b5d432c5c5a0764dd"
+  },
+  "fresh_noise25": {
+    "observation_sha256": "d40b2203c18b278752147cf86f5b3d0f2d36dca2d857d2c0c409803c1d4b762f",
+    "observation_files_sha256": {
+      "frame_410.npz": "944c8ac12585470a6fac675e76b54caba01636393e5f1feb9c7cac580f090405",
+      "frame_415.npz": "129e2e622cfd01a2a041e1f083f0ee64c72903c8acd976e36ab8c94acb9418c4",
+      "frame_420.npz": "7d68fccc3ab3d4b239bc8e0430bd3556fca6078f72b0aebf3eb9eb998e2609aa",
+      "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+      "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+      "spatial.npz": "ec56d9641ed996f2751691ecd61b078dd4e26d23b6c7c356018f9a9628360b6b"
+    },
+    "identical_spatial_checkpoint_sha256": {
+      "fit": "78e3eb2a8771cc417fb67230458d1b37b68ca2340c0c1b075862e0dde7f158b6",
+      "pressure": "14ddd02319361275f5be0df8cf1d59e391f2239b81df73eb19fea48eb503b1dc",
+      "slopes": "9111ee00b7d95b61467807fb99618dfca926d5b5090696788cb4abba889f87a4",
+      "solenoidal": "4bd9d6ad2fa442f82ed6858bb58c43062231613234c989b47040521b5e14fc7a"
+    },
+    "full_train_elapsed_s": 594.740444,
+    "stage_elapsed_s": {
+      "fit": 235.31392329999994,
+      "pressure": 46.453826600000184,
+      "slopes": 67.26900979999982,
+      "solenoidal": 74.68702070000018,
+      "final": 171.0166635999999
+    },
+    "final_model_sha256": "126e70e8db771fa8b42c4bf0471a578c1d5cace05f4f9b05201ef0d7bbd14807",
+    "rerun_vs_packaged_max_abs_difference_pp": {
+      "U_pct": 0.000802923862694982,
+      "p_pct": 0.0001587112872334373
+    },
+    "max_hidden_lumen_pct": {
+      "U_pct": 9.956499431985218,
+      "p_pct": 7.201327015584738
+    }
+  }
+}

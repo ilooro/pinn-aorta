@@ -1,0 +1,93 @@
+{
+  "options": {
+    "out": "D:\\projects\\edu\\pinn\\aorta\\results\\single_physics_20261201\\fresh_clean\\train\\final",
+    "steps": 1600,
+    "seed": 20261123,
+    "device": "cuda",
+    "slopes": "D:\\projects\\edu\\pinn\\aorta\\results\\single_physics_20261201\\fresh_clean\\train\\solenoidal\\model.pt",
+    "layout": "D:\\projects\\edu\\pinn\\aorta\\multipinn\\artifacts\\neural10_20261120\\jet_verified\\config.json",
+    "collocation": "D:\\projects\\edu\\pinn\\aorta\\multipinn\\artifacts\\neural10_20261120\\jet_verified\\collocation.npz",
+    "cold": true,
+    "teacher": null,
+    "subdivisions": 12,
+    "time_samples": 12,
+    "frame_period": 48,
+    "rank": 20,
+    "width": 80,
+    "warm_steps": 0,
+    "points": 54000,
+    "lr": 0.004,
+    "weak_radius_mm": 1.35,
+    "weak_centres": 8192,
+    "weak_neighbours": 96,
+    "strong_fraction": 0.1,
+    "curl_weight": 0.3
+  },
+  "model": {
+    "frames": [
+      410,
+      415,
+      420
+    ],
+    "coarse_origin": [
+      -0.04899580304026604,
+      -0.02210099895000458,
+      -0.14597000081539155
+    ],
+    "coarse_shape": [
+      50,
+      44,
+      114
+    ],
+    "coarse_spacing": 0.00135,
+    "velocity": "flow",
+    "pressure": "lagged_diameter",
+    "noisy_manifest_sha256": "93d71336373d809e5e23b1687915a8ba74d5976c5a17e5a6961f9695477b7679",
+    "anchor_fit_kind": "noisy_gated_quadratic_pcg",
+    "origin": [
+      -0.04629580304026604,
+      -0.019400998950004578,
+      -0.14327000081539154
+    ],
+    "shape": [
+      103,
+      88,
+      255
+    ],
+    "spacing": 0.00057,
+    "fit_steps": 26,
+    "anchor_fit_observations": 835715,
+    "anchor_fit_spacing": 0.00057,
+    "pressure_anchor_spacing": 0.00228,
+    "pressure_anchor_fit": "noisy_dyadic_cubic_hessian",
+    "harmonics": 2,
+    "background_grid": {
+      "origin": [
+        -0.04949580304026604,
+        -0.02260099895000458,
+        -0.14647000081539155
+      ],
+      "shape": [
+        43,
+        38,
+        97
+      ],
+      "spacing": 0.0016
+    },
+    "zlo": -0.1,
+    "zhi": -0.047,
+    "slabs": 12,
+    "width": 80,
+    "latent_size": 20
+  },
+  "nu_m2_s": 3.365e-06,
+  "slopes_sha256": "e7194e670eeb2b491fae62ed9aa403bea0c4dfd1ea9190a7ae482343160a2be0",
+  "teacher_sha256": null,
+  "layout_sha256": "b4a7f4c236ef14a48b2b5859bfd31d85d573735dffe2f6cc481d37e5de4c074c",
+  "collocation_sha256": "ac1a673b7b2dbb94dc5f2637b6fca7eb9a04dde320999ff8b49dfe489dfa9952",
+  "n_pde": 54000,
+  "n_nodes": 16059,
+  "source_sha256": "b2439282a03af03bab9addd56a057e29fb443c76f32483b85b1ab516e7d4675e",
+  "training_fields": "three-anchor background; randomly initialized hidden layers and local latent codes",
+  "physics": "momentum incl. convection, kinematic pressure gradient and viscosity; continuity; geometry-validated central stencils"
+}

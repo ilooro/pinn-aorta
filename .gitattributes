@@ -4,13 +4,21 @@ examples/navier_stokes_aorta/three_frame_*.py text eol=lf
 examples/navier_stokes_aorta/dense_native_prepare.py text eol=lf
 examples/navier_stokes_aorta/anchor_*.py text eol=lf
 examples/navier_stokes_aorta/interval_protocol* text eol=lf
+artifacts/aorta_20261119/**/*.json text eol=crlf
 examples/navier_stokes_aorta/target_*.py text eol=lf
 examples/navier_stokes_aorta/solver_*.py text eol=lf
+artifacts/target10/**/*.json text eol=crlf
+artifacts/target10/hybrid/sources/*.py -text
+artifacts/target10/**/sources/*.py -text
 examples/navier_stokes_aorta/target10_protocol.json text eol=lf
 examples/navier_stokes_aorta/neural10_* text eol=lf
 examples/navier_stokes_aorta/efficient_evaluate.py text eol=lf
+artifacts/neural10_20261120/**/*.json text eol=crlf
+artifacts/neural10_20261120/regular4/fit_source.py text eol=lf
+artifacts/neural10_20261120/ablation_fixed_anchors/evaluate.py text eol=lf
+artifacts/neural10/data/*.json text eol=crlf
 examples/navier_stokes_aorta/neural_mlp_* text eol=lf
+artifacts/neural_mlp_20261123/**/*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+artifacts/neural_mlp_20261123/**/*.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
 examples/navier_stokes_aorta/neural_mlp_jet_train.py -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
 examples/navier_stokes_aorta/neural_mlp_verify*.py -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
-# Preserve pinned recipe bytes with any core.autocrlf setting.
-reproduction/** -text

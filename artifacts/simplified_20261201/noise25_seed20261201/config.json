@@ -1,0 +1,35 @@
+{
+  "steps": 18,
+  "source": "..\\results\\simpler_20261201\\p25s01\\original\\jet\\model.pt",
+  "source_sha256": "f2e1e31143e5a1d336fc66362ce64f19f726db0008dfc5a771bf14a9c18c822b",
+  "manifest_sha256": "d40b2203c18b278752147cf86f5b3d0f2d36dca2d857d2c0c409803c1d4b762f",
+  "seed": 20261123,
+  "physics": {
+    "global_geometry_sha256": "a1097b7f928a1e25404b4485cb6285ae71bc929e617ed1060f1e074afa552f3f",
+    "jet_geometry_sha256": "ac1a673b7b2dbb94dc5f2637b6fca7eb9a04dde320999ff8b49dfe489dfa9952",
+    "n_sites": 2048,
+    "wall_bins_um": [
+      0,
+      10,
+      25,
+      50,
+      100,
+      200,
+      500,
+      "inf"
+    ],
+    "counts": [
+      0,
+      153,
+      166,
+      154,
+      211,
+      340,
+      1024
+    ],
+    "time_sampling": "each batch contains 4.10, 4.20, 4.15, all hidden times and independent uniform times",
+    "h_min_m": 5.104942829348147e-06,
+    "h_max_m": 0.0006000000284984708
+  },
+  "elapsed_s": 22.592118600001413
+}

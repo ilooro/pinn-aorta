@@ -23,6 +23,7 @@ from .neural10_data import ROOT, SOURCE, sha, write_json
 from .neural10_gauss_newton import NU, Objective, field, spatial, tensor, time_features
 from .neural10_model import CubicGrid, load_model
 from .neural10_time import TemporalBasis
+from .paths import resolve_source
 
 
 class Composed:
@@ -181,7 +182,7 @@ def train(args):
                "neural10_model.py","neural10_time.py","neural10_data.py","inlet_profile.py")
     write_json(args.output/"config.json",dict(arguments={k:str(v) if isinstance(v,Path) else v
                  for k,v in vars(args).items()}, source_sha256=sha(Path(__file__)),
-                 dependencies={name:sha(Path(__file__).with_name(name)) for name in sources},
+                 dependencies={name: sha(resolve_source(Path(__file__).with_name(name))) for name in sources},
                  initial_weights_sha256=sha(args.checkpoint), mesh_sha256=sha(args.mesh),
                  geometry_sha256=sha(geometry), inlet_sha256=sha(inlet_path), nu=NU,
                  hypothesis="Enforce control-volume mass and vector momentum against trainable coordinate PINN modes",

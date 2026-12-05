@@ -1,6 +1,12 @@
-[Воспроизведение эксперимента с аортой](REPRODUCE_RU.md)
-
 # MULTIPINN
+
+## Модель кровотока в аорте
+
+Модель предсказывает скорость и кинематическое давление в заданной точке аорты на интервале 4,10–4,20 с по трём опорным кадрам.
+
+- [Компактная реализация на PyTorch](examples/aorta_flow_standalone/README.md) для обучения, инференса и оценки с архивом `aorta-flow-files.zip`.
+- [Исследовательский вариант с пятью этапами обучения](examples/aorta_three_branch_pinn/single_physics/README_RU.md), [покадровые ошибки и испытания с шумом](examples/aorta_three_branch_pinn/single_physics/RESULTS_RU.md).
+
 
 ## Overview
 This project implements a Physics-Informed Neural Network (PINN) for solving differential equations. It provides a flexible framework for various physics-based problems, including fluid dynamics, heat transfer, and more.

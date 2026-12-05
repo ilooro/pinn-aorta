@@ -1,0 +1,8 @@
+{
+  "seed": 20261202,
+  "level": 0.25,
+  "final_recipe_sha256": "417779e217d0bea7dc3c579ad2f3dcc6ecab79107b121a9bfa1078e6b3ce58aa",
+  "baseline_recipe_sha256": "9bd0027b0fbf638be999b1b01b1687bcfd5ee2cf8d61e49f710dab4d1519973e",
+  "selection": "locked before preparing observations",
+  "test": "both fields strictly below 10 percent on each registered hidden lumen frame"
+}

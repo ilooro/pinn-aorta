@@ -1,0 +1,84 @@
+{
+  "python": "3.13.5",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 2060",
+  "numpy": "2.1.2",
+  "scipy": "1.16.0",
+  "recipe_sha256": "9bd0027b0fbf638be999b1b01b1687bcfd5ee2cf8d61e49f710dab4d1519973e",
+  "cases": {
+    "clean": {
+      "first_sha256": "10cdc05be8d15d4b4071f3a218a74fac1b7793a1bcc21f8802f22194ba4bd8c6",
+      "replay_sha256": "dc7c7e372fe5ef30b733161c1e641a391e8d74aa446d858f003e1eef2b9d01bd",
+      "intermediate_identical": {
+        "fit": true,
+        "pressure": true,
+        "slopes": true,
+        "solenoidal": true,
+        "jet": false
+      },
+      "all_population_max_change_percentage_points": {
+        "U_pct": 1.8505569485682827e-06,
+        "p_pct": 1.1696726569532245e-06
+      },
+      "primary_max_change_percentage_points": {
+        "U_pct": 1.2227907468798094e-06,
+        "p_pct": 1.1178397962829933e-06
+      },
+      "replay_max": {
+        "U_pct": 8.955266497065189,
+        "p_pct": 7.072392467012051
+      },
+      "passed": 8,
+      "stage_seconds": {
+        "final": 18.045856699998694,
+        "fit": 103.24823780000224,
+        "jet": 124.62056310000116,
+        "pressure": 18.68459190000067,
+        "slopes": 48.822659000001295,
+        "solenoidal": 59.98071930000151
+      }
+    },
+    "p25s01": {
+      "first_sha256": "7c5d4c9b9006f31c78c26238678a935ef49a1e6d7fb3645a8122773d32f396a7",
+      "replay_sha256": "32c348ab4cee492c3b7d00cec11efe1b650edb6ecc6a3166d8f54a5476d6b2d7",
+      "intermediate_identical": {
+        "fit": true,
+        "pressure": true,
+        "slopes": true,
+        "solenoidal": true,
+        "jet": false
+      },
+      "all_population_max_change_percentage_points": {
+        "U_pct": 0.00013737784797029917,
+        "p_pct": 3.6538380512318724e-05
+      },
+      "primary_max_change_percentage_points": {
+        "U_pct": 6.381463731131021e-05,
+        "p_pct": 2.970705753790881e-05
+      },
+      "replay_max": {
+        "U_pct": 9.966541253024081,
+        "p_pct": 7.216373607050985
+      },
+      "passed": 8,
+      "stage_seconds": {
+        "final": 19.503015300000698,
+        "fit": 183.23405540000022,
+        "jet": 118.8254857000029,
+        "pressure": 33.68823269999848,
+        "slopes": 46.580320900000515,
+        "solenoidal": 56.69911349999893
+      }
+    }
+  },
+  "isolated_measurement_import": {
+    "frame_410.npz": "944c8ac12585470a6fac675e76b54caba01636393e5f1feb9c7cac580f090405",
+    "frame_415.npz": "129e2e622cfd01a2a041e1f083f0ee64c72903c8acd976e36ab8c94acb9418c4",
+    "frame_420.npz": "7d68fccc3ab3d4b239bc8e0430bd3556fca6078f72b0aebf3eb9eb998e2609aa",
+    "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+    "manifest.json": "d40b2203c18b278752147cf86f5b3d0f2d36dca2d857d2c0c409803c1d4b762f",
+    "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+    "spatial.npz": "ec56d9641ed996f2751691ecd61b078dd4e26d23b6c7c356018f9a9628360b6b"
+  }
+}

@@ -1,0 +1,6 @@
+# Preserve the source bytes used by the frozen experiment fingerprints.
+neural10_* text eol=lf
+neural_mlp_* text eol=lf
+neural_mlp_jet_train.py -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+neural_mlp_verify.py -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+neural_pinn/archive/*.py.txt text eol=lf

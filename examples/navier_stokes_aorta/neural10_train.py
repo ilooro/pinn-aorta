@@ -10,6 +10,7 @@ from threadpoolctl import threadpool_limits
 
 from .inlet_profile import read_transport_properties
 from .neural10_data import DEFAULT, FRAMES, ROOT, SOURCE, load, read_json, sha, write_json
+from .paths import resolve_source
 
 
 NU = 3.365e-6
@@ -161,8 +162,8 @@ def config(args, frames):
     params = {k: str(v.resolve()) if isinstance(v, Path) else v for k, v in vars(args).items()
               if k not in ("device", "resume", "until", "output", "log_every")}
     return dict(arguments=params, frame_ids=list(frames), data_sha256=sha(args.data),
-                sources={p: sha(HERE/p) for p in ("neural10_model.py", "neural10_time.py",
-                                                   "neural10_train.py", "neural10_data.py")},
+                sources={name: sha(resolve_source(HERE / name)) for name in
+                         ("neural10_model.py", "neural10_time.py", "neural10_train.py", "neural10_data.py")},
                 initialization="Spatial basis regression on permitted observations only; temporal modes from independent inlet law",
                 nu_m2_s=NU, max_temporal_difference_offset_s=DT,
                 momentum_scales_m_s2=[12, 60], divergence_scales_per_s=[32, 85],

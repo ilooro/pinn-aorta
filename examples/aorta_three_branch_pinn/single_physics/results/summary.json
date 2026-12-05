@@ -1,0 +1,965 @@
+{
+  "clean": {
+    "observation_sha256": "93d71336373d809e5e23b1687915a8ba74d5976c5a17e5a6961f9695477b7679",
+    "baseline_sha256": "dc7c7e372fe5ef30b733161c1e641a391e8d74aa446d858f003e1eef2b9d01bd",
+    "new_sha256": "a028da553a62353f9ceb69ad74e24f6f5926c140f1d04b3b5d432c5c5a0764dd",
+    "elapsed_neural_s": 169.84646410000005,
+    "baseline": {
+      "native_lumen_known": {
+        "max_U": 2.891898272557783,
+        "max_p": 1.8391520760221987,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 8.955266497065189,
+        "max_p": 7.072392467012051,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 11.485940788819184,
+        "max_p": 3.2293250469557484,
+        "passed": 1,
+        "failed": [
+          415,
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.706531950098444,
+        "max_p": 8.000326370337172,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 2.2700441535840192,
+        "max_p": 1.7156893437334575,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 8.606327741136601,
+        "max_p": 6.964897376450521,
+        "passed": 8,
+        "failed": []
+      }
+    },
+    "new": {
+      "native_lumen_known": {
+        "max_U": 2.891924651663975,
+        "max_p": 1.839316171203908,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.056916493556741,
+        "max_p": 7.058546942772509,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 11.485955540354482,
+        "max_p": 3.229658038743922,
+        "passed": 1,
+        "failed": [
+          415,
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.71286079133655,
+        "max_p": 7.993096853902236,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 2.2700708164341914,
+        "max_p": 1.7158509083564613,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 8.713676707901358,
+        "max_p": 6.950099288536604,
+        "passed": 8,
+        "failed": []
+      }
+    }
+  },
+  "extended": {
+    "observation_sha256": "2da27adec2d1c7a6e8498ee3b9bd6f8df99d98fa69bfdb4d024797557afc574b",
+    "baseline_sha256": "79f0432bbe3ad2b08882c66ae4cd6c681836d94b2a49be723870e6588fd8bfb2",
+    "new_sha256": "d9b14a2e5acdcc8189d15b005ac2e73ef8e3994fec90b4b8e74924223736213b",
+    "elapsed_neural_s": 295.53366029999984,
+    "baseline": {
+      "native_lumen_known": {
+        "max_U": 2.84229144904807,
+        "max_p": 1.7670965499911793,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 8.98355755629085,
+        "max_p": 7.133190797061208,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.084507334877966,
+        "max_p": 2.354953365465771,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.626423408129696,
+        "max_p": 8.167325965002789,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 2.2871799294838446,
+        "max_p": 1.740883510007138,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 8.65760980298294,
+        "max_p": 7.012705074803178,
+        "passed": 8,
+        "failed": []
+      }
+    },
+    "new": {
+      "native_lumen_known": {
+        "max_U": 2.842315227722112,
+        "max_p": 1.7672202923407296,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.055924471779338,
+        "max_p": 7.119861426052491,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.084538069562369,
+        "max_p": 2.355268173762066,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.640131224969302,
+        "max_p": 8.159407801454998,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 2.287243670251166,
+        "max_p": 1.7410018326694754,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 8.731844329053684,
+        "max_p": 6.998572917364314,
+        "passed": 8,
+        "failed": []
+      }
+    }
+  },
+  "p10s27": {
+    "observation_sha256": "cffd052d2c563dd7f87ba5b35b3bc7384b68410c47cf532e0a4b60385f3173c3",
+    "baseline_sha256": "522ca24a51060251cbe8c35598b3b7de7a0590b4e672a55687aeb595448826bf",
+    "new_sha256": "cee1d558bd818df1df1f31427ca7426ce5a62d47897b9836ca75529468304169",
+    "elapsed_neural_s": 297.1671151999999,
+    "baseline": {
+      "native_lumen_known": {
+        "max_U": 3.1113384323752062,
+        "max_p": 1.776286774237955,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.155394457028505,
+        "max_p": 7.148570575287104,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.091704803473291,
+        "max_p": 2.360560175409149,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.597675717815168,
+        "max_p": 8.17141115827905,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 2.6265196150451553,
+        "max_p": 1.7502937684035116,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 8.835396817435697,
+        "max_p": 7.029830208426982,
+        "passed": 8,
+        "failed": []
+      }
+    },
+    "new": {
+      "native_lumen_known": {
+        "max_U": 3.1113678881166997,
+        "max_p": 1.7763242996757092,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.183151228041615,
+        "max_p": 7.130732798119949,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.091742019895408,
+        "max_p": 2.3606388490861896,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.60656994604246,
+        "max_p": 8.160312652048972,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 2.6265882693638907,
+        "max_p": 1.7503258915843867,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 8.865872340516983,
+        "max_p": 7.011102872515148,
+        "passed": 8,
+        "failed": []
+      }
+    }
+  },
+  "p10s01": {
+    "observation_sha256": "4e25253a832c81504add332c66b0c14b0baf2a4098e4bb0650a5a779b0ff55cf",
+    "baseline_sha256": "62693ecb3390162fca933925967bcd83d5dd5f3ff3de0db0f5b76ecd8332fe32",
+    "new_sha256": "2e9dc7db22c2b9a654fc8bc6656393ec9639a286e7248a5103d5d90f84f1d968",
+    "elapsed_neural_s": 306.3745536,
+    "baseline": {
+      "native_lumen_known": {
+        "max_U": 3.121157005965071,
+        "max_p": 1.7892855458405739,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.181587919029,
+        "max_p": 7.157826168186489,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.113518935335286,
+        "max_p": 2.3685732125009706,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.58220420479413,
+        "max_p": 8.15091788163231,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 2.631532751526372,
+        "max_p": 1.7654778523411185,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 8.857599070765469,
+        "max_p": 7.040840314761902,
+        "passed": 8,
+        "failed": []
+      }
+    },
+    "new": {
+      "native_lumen_known": {
+        "max_U": 3.1212008240190032,
+        "max_p": 1.789331788996994,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.158562691769395,
+        "max_p": 7.1410600259248005,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.113518298327346,
+        "max_p": 2.368752010740344,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.578226005979555,
+        "max_p": 8.140489875381045,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 2.631578678419111,
+        "max_p": 1.7655280654716616,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 8.83473938801244,
+        "max_p": 7.0232918678471785,
+        "passed": 8,
+        "failed": []
+      }
+    }
+  },
+  "p25s27": {
+    "observation_sha256": "84ae1f63f3efc9a8151d06d1b6082f04afaa52c2f038ddc786ad4c3fb0e96661",
+    "baseline_sha256": "1e4f7b0928fa4d47ee38e2f2eeb39b1d040d74d08bd84416232c95211ca4d08e",
+    "new_sha256": "4302b930594b02ed640ea21c6bd9e9f5191be3f3718b37cbaf344b89edcaf2f2",
+    "elapsed_neural_s": 306.64706119999994,
+    "baseline": {
+      "native_lumen_known": {
+        "max_U": 4.320784149490605,
+        "max_p": 1.8269656524333722,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.862008148532565,
+        "max_p": 7.187873554206509,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.149066771536058,
+        "max_p": 2.3902316682783713,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.792189694512295,
+        "max_p": 8.193406327550665,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 4.036746136764196,
+        "max_p": 1.8025567686439143,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 9.578218913117869,
+        "max_p": 7.071861328386069,
+        "passed": 8,
+        "failed": []
+      }
+    },
+    "new": {
+      "native_lumen_known": {
+        "max_U": 4.320840716960586,
+        "max_p": 1.8269839714257612,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.850246973075762,
+        "max_p": 7.169285217578669,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.149161109595092,
+        "max_p": 2.3902575280519414,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.766771631045987,
+        "max_p": 8.1825214967035,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 4.036861216204919,
+        "max_p": 1.8025611797981906,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 9.567283797770267,
+        "max_p": 7.052297174309458,
+        "passed": 8,
+        "failed": []
+      }
+    }
+  },
+  "p25s01": {
+    "observation_sha256": "d40b2203c18b278752147cf86f5b3d0f2d36dca2d857d2c0c409803c1d4b762f",
+    "baseline_sha256": "7c5d4c9b9006f31c78c26238678a935ef49a1e6d7fb3645a8122773d32f396a7",
+    "new_sha256": "21d16f1a380065aaac1945134c83dc1594118370813641f753c8fc8dc0ac9335",
+    "elapsed_neural_s": 134.83481569999992,
+    "baseline": {
+      "native_lumen_known": {
+        "max_U": 4.346201445149264,
+        "max_p": 1.8569674019206381,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.966519238502283,
+        "max_p": 7.216371284960708,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.204874268995336,
+        "max_p": 2.412161823701018,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.746718095032037,
+        "max_p": 8.144761638484626,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 4.039866700335129,
+        "max_p": 1.837117024848034,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 9.67921141234299,
+        "max_p": 7.105001574609718,
+        "passed": 8,
+        "failed": []
+      }
+    },
+    "new": {
+      "native_lumen_known": {
+        "max_U": 4.3462729556186765,
+        "max_p": 1.8569889463841958,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.955745998872615,
+        "max_p": 7.201351089636704,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.204865339131771,
+        "max_p": 2.4122803943836812,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.74968703600937,
+        "max_p": 8.137033261933619,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 4.039928770360233,
+        "max_p": 1.8371479007462357,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 9.66810563287652,
+        "max_p": 7.0891122290925574,
+        "passed": 8,
+        "failed": []
+      }
+    }
+  },
+  "p50s27": {
+    "observation_sha256": "ef46bfb470bd3aff39866764b48119f6e9429c15c272eb984e20c10f58544aa9",
+    "baseline_sha256": "988e5ea4db7cd125ffbc63e2ef72f026c807f6146f896736c1dece56c2a39cdf",
+    "new_sha256": "8620e90d75782fe3564df8f9543ba15d457828b8d9ab2286f008c3275dffde38",
+    "elapsed_neural_s": 295.1440246000002,
+    "baseline": {
+      "native_lumen_known": {
+        "max_U": 7.970565745947468,
+        "max_p": 1.9999391073765933,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 12.540161084295997,
+        "max_p": 7.287934077284689,
+        "passed": 4,
+        "failed": [
+          413,
+          417,
+          418,
+          419
+        ]
+      },
+      "native_wall_known": {
+        "max_U": 10.466041617418796,
+        "max_p": 2.4943099893494978,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 17.512480405723338,
+        "max_p": 8.266321164388206,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 8.087362355645276,
+        "max_p": 1.9807038186113992,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 12.326656914116912,
+        "max_p": 7.176430965839735,
+        "passed": 4,
+        "failed": [
+          413,
+          417,
+          418,
+          419
+        ]
+      }
+    },
+    "new": {
+      "native_lumen_known": {
+        "max_U": 7.970743117177456,
+        "max_p": 1.9999623981886978,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 12.580479413803857,
+        "max_p": 7.273995024643478,
+        "passed": 4,
+        "failed": [
+          413,
+          417,
+          418,
+          419
+        ]
+      },
+      "native_wall_known": {
+        "max_U": 10.466097967415473,
+        "max_p": 2.4943522373370968,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 17.52154551672477,
+        "max_p": 8.258609281094975,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 8.087723074037765,
+        "max_p": 1.98071338087574,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 12.367397150622326,
+        "max_p": 7.161663594323804,
+        "passed": 4,
+        "failed": [
+          413,
+          417,
+          418,
+          419
+        ]
+      }
+    }
+  },
+  "p50s01": {
+    "observation_sha256": "f06883e7bc3399ecc2901cc226233723e69a7b01ce97f3902bded210d4248e32",
+    "baseline_sha256": "a110a4ac4fc868543b5109d529cc695841c9ee95302f31fb098669cc161e315d",
+    "new_sha256": "3b02f64191cd5d8aabf8b40e19c4190f71efb4198626e3e1d819d839d9e781ab",
+    "elapsed_neural_s": 296.67388099999994,
+    "baseline": {
+      "native_lumen_known": {
+        "max_U": 8.061071595297353,
+        "max_p": 2.0500777363191514,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 12.633858943097968,
+        "max_p": 7.359299402367331,
+        "passed": 3,
+        "failed": [
+          412,
+          413,
+          417,
+          418,
+          419
+        ]
+      },
+      "native_wall_known": {
+        "max_U": 10.584665637976205,
+        "max_p": 2.5427696898267778,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 17.567137430777954,
+        "max_p": 8.175874884522221,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 8.120678492372955,
+        "max_p": 2.036935749934114,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 12.41888885911618,
+        "max_p": 7.256946348412235,
+        "passed": 4,
+        "failed": [
+          413,
+          417,
+          418,
+          419
+        ]
+      }
+    },
+    "new": {
+      "native_lumen_known": {
+        "max_U": 8.061614160531184,
+        "max_p": 2.0500936245327526,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 12.659146828106035,
+        "max_p": 7.344262502761128,
+        "passed": 3,
+        "failed": [
+          412,
+          413,
+          417,
+          418,
+          419
+        ]
+      },
+      "native_wall_known": {
+        "max_U": 10.584680952645487,
+        "max_p": 2.54285978645516,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 17.619145768353576,
+        "max_p": 8.16789096108382,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 8.12121485242095,
+        "max_p": 2.0369608045725487,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 12.45269419726102,
+        "max_p": 7.2411569439848344,
+        "passed": 3,
+        "failed": [
+          412,
+          413,
+          417,
+          418,
+          419
+        ]
+      }
+    }
+  },
+  "holdout25": {
+    "observation_sha256": "2734b5a00aa76734ff5e86ea9dd2b4ddec844d0f7f04edd7bfedb961ed20e7b8",
+    "baseline_sha256": "f50cebbffd0464e6a41bda39edffa00f17ca1c2ea04835edcae8add5aafaca16",
+    "new_sha256": "6771ee00af7e172ab3b899463bb099953a29ea5677d4f7d20ed4e9be0062493e",
+    "elapsed_neural_s": 119.14183049999974,
+    "baseline": {
+      "native_lumen_known": {
+        "max_U": 4.303567843041497,
+        "max_p": 1.827929300094071,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.861021804307764,
+        "max_p": 7.1478364647119665,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.144879754896568,
+        "max_p": 2.37178563682792,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.80412847776491,
+        "max_p": 8.180960660540567,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 4.02286890736593,
+        "max_p": 1.8060147431734557,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 9.59183434463659,
+        "max_p": 7.028170606040275,
+        "passed": 8,
+        "failed": []
+      }
+    },
+    "new": {
+      "native_lumen_known": {
+        "max_U": 4.303656944558418,
+        "max_p": 1.8279299576544974,
+        "passed": 3,
+        "failed": []
+      },
+      "native_lumen_hidden": {
+        "max_U": 9.848259519395135,
+        "max_p": 7.131166801311599,
+        "passed": 8,
+        "failed": []
+      },
+      "native_wall_known": {
+        "max_U": 10.144934553211678,
+        "max_p": 2.3718696071033114,
+        "passed": 2,
+        "failed": [
+          420
+        ]
+      },
+      "native_wall_hidden": {
+        "max_U": 16.77514969408154,
+        "max_p": 8.170826154164699,
+        "passed": 1,
+        "failed": [
+          412,
+          413,
+          414,
+          416,
+          417,
+          418,
+          419
+        ]
+      },
+      "projected_test_known": {
+        "max_U": 4.0229785614463625,
+        "max_p": 1.8060080102722327,
+        "passed": 3,
+        "failed": []
+      },
+      "projected_test_hidden": {
+        "max_U": 9.577122831409017,
+        "max_p": 7.010700816265205,
+        "passed": 8,
+        "failed": []
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "before_sha256": {
+    "hidden.0.weight": "e25766bbdab9f192b4b613f4f3c2f700a6fd12604959ec0fc0020469b0bbb88b",
+    "hidden.2.weight": "bbb002758f2d7c74be091040c0dcaedcce0990fd0f07649b124fbd05f7eee9f5"
+  },
+  "after_sha256": {
+    "hidden.0.weight": "90c70a2ccb03748d759f4a37b870a8cb61a0c44878398536acaf89d4e521839b",
+    "hidden.2.weight": "05e090beeb445cc5efdba0a5ef6e6961e173e40e445ab0b9d8a2821008b68c66"
+  },
+  "gradients_at_first_step": {
+    "momentum": {
+      "hidden.0.weight": 0.009370354004204273,
+      "hidden.2.weight": 0.028913436457514763
+    },
+    "continuity": {
+      "hidden.0.weight": 0.004847044590860605,
+      "hidden.2.weight": 0.015514000318944454
+    }
+  }
+}

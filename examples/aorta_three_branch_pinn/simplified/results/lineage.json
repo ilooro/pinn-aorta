@@ -1,0 +1,295 @@
+{
+  "clean": {
+    "noise_pct": 0,
+    "seed": null,
+    "n": 835715,
+    "observation_manifest_sha256": "93d71336373d809e5e23b1687915a8ba74d5976c5a17e5a6961f9695477b7679",
+    "fields_sha256": {
+      "frame_410.npz": "022c3780c5bbbc6954c36317efc419f6c4df83bcf4bc9215f05320616b63d346",
+      "frame_415.npz": "2f2592429ff2c60fdc4aee91e165fd4ef74943a9f7c067038c550fe57c68f2b2",
+      "frame_420.npz": "8c3dea4ba6ba19fa114a527b7c05e1a2a61d83f4ab85fef771b38145e421468f",
+      "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+      "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+      "spatial.npz": "c1ef2635a8790df7209b45093c72de7e1eb5b2a735f8a548665cd950e54611ab"
+    },
+    "single_pressure_solve": {
+      "source_sha256": "41eb808dcf8c6ea57d040524a6297fe5e040d238953d71e07ef65ca2fd8b0ab5",
+      "baseline_sha256": "96aed74bc5d69ca3524029e4f8bdd01181df7f71675aa04e5eb506d38d52f9c7",
+      "direct_sha256": "96aed74bc5d69ca3524029e4f8bdd01181df7f71675aa04e5eb506d38d52f9c7",
+      "tensor_count": 18,
+      "changed_tensors": [],
+      "manifest_sha256": "93d71336373d809e5e23b1687915a8ba74d5976c5a17e5a6961f9695477b7679"
+    },
+    "jet_sha256": "d240726a0bb09daafd43e528eab23e4297f7e79605961925c07986e8ae218332",
+    "final_sha256": "dc7c7e372fe5ef30b733161c1e641a391e8d74aa446d858f003e1eef2b9d01bd",
+    "final_elapsed_s": 15.271490299997822,
+    "jet_inputs": [
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\collocation.npz",
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\config.json",
+      "results\\simpler_20261201\\clean\\data\\manifest.json",
+      "results\\simpler_20261201\\clean\\replay\\jet\\config.json",
+      "results\\simpler_20261201\\clean\\replay\\jet\\model.pt",
+      "results\\simpler_20261201\\clean\\replay\\jet\\physics_times.npz",
+      "results\\simpler_20261201\\clean\\replay\\jet\\weak_quadrature.npz",
+      "results\\simpler_20261201\\clean\\replay\\solenoidal\\freeze.json",
+      "results\\simpler_20261201\\clean\\replay\\solenoidal\\model.pt"
+    ]
+  },
+  "extended": {
+    "noise_pct": 0,
+    "seed": null,
+    "n": 1885715,
+    "observation_manifest_sha256": "2da27adec2d1c7a6e8498ee3b9bd6f8df99d98fa69bfdb4d024797557afc574b",
+    "fields_sha256": {
+      "frame_410.npz": "4edc4bbad3fd049e9e60f0ecb7cb48ae5f29e49e436203160e5e7d740590a789",
+      "frame_415.npz": "a95d1c004d0534a6a95d93f444f5f070ce54dbf4f9329f41599a25a9f8a647e2",
+      "frame_420.npz": "01a4056d6422446d4775dba8171836998eb01b30b04f777a01669864e414747e",
+      "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+      "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+      "spatial.npz": "ec56d9641ed996f2751691ecd61b078dd4e26d23b6c7c356018f9a9628360b6b"
+    },
+    "single_pressure_solve": {
+      "source_sha256": "c7f9da103c5311c5e42cb5d6784e440e6a7c07b1df26a65b22d3133bda77d080",
+      "baseline_sha256": "63c983e8d297ec4d84b686663315c1b2c26308467aeb706b5985af94f3e80f32",
+      "direct_sha256": "63c983e8d297ec4d84b686663315c1b2c26308467aeb706b5985af94f3e80f32",
+      "tensor_count": 18,
+      "changed_tensors": [],
+      "manifest_sha256": "2da27adec2d1c7a6e8498ee3b9bd6f8df99d98fa69bfdb4d024797557afc574b"
+    },
+    "jet_sha256": "c025d091668e91f8b510924c493fc6bf95122f942ba59de813a699acbfd87c12",
+    "final_sha256": "79f0432bbe3ad2b08882c66ae4cd6c681836d94b2a49be723870e6588fd8bfb2",
+    "final_elapsed_s": 18.265105099999346,
+    "jet_inputs": [
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\collocation.npz",
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\config.json",
+      "results\\simpler_20261201\\extended\\data\\manifest.json",
+      "results\\simpler_20261201\\extended\\original\\jet\\config.json",
+      "results\\simpler_20261201\\extended\\original\\jet\\model.pt",
+      "results\\simpler_20261201\\extended\\original\\jet\\physics_times.npz",
+      "results\\simpler_20261201\\extended\\original\\jet\\weak_quadrature.npz",
+      "results\\simpler_20261201\\extended\\original\\solenoidal\\freeze.json",
+      "results\\simpler_20261201\\extended\\original\\solenoidal\\model.pt"
+    ]
+  },
+  "p10s27": {
+    "noise_pct": 10,
+    "seed": 20261127,
+    "n": 1885715,
+    "observation_manifest_sha256": "cffd052d2c563dd7f87ba5b35b3bc7384b68410c47cf532e0a4b60385f3173c3",
+    "fields_sha256": {
+      "frame_410.npz": "62c5facea01bb6145cdf83a7b55eec42888d7d8a1a88902cac5198fca2978109",
+      "frame_415.npz": "dfb436e2b9adcb747c3b12b822736e3463dae9f9ee7275c11e91e25f7afa5eb9",
+      "frame_420.npz": "0af7e1b5f11f913aeb75721930f55e885189efae6da1ce1be679cc9ab0fdbdb3",
+      "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+      "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+      "spatial.npz": "ec56d9641ed996f2751691ecd61b078dd4e26d23b6c7c356018f9a9628360b6b"
+    },
+    "single_pressure_solve": {
+      "source_sha256": "a8c5de4cecd5dddc81abf18c618ca3e9fe08c2fb793fe8d263012146bcf4cbae",
+      "baseline_sha256": "34a106c17f3b718835b231c8b515b4c8cc501539cf8327e7a2557ba8fc25397f",
+      "direct_sha256": "34a106c17f3b718835b231c8b515b4c8cc501539cf8327e7a2557ba8fc25397f",
+      "tensor_count": 18,
+      "changed_tensors": [],
+      "manifest_sha256": "cffd052d2c563dd7f87ba5b35b3bc7384b68410c47cf532e0a4b60385f3173c3"
+    },
+    "jet_sha256": "025c30344116f0ef9fd8b493a3bb0117dc24ec30f77e2a6119c412dd3f95e859",
+    "final_sha256": "522ca24a51060251cbe8c35598b3b7de7a0590b4e672a55687aeb595448826bf",
+    "final_elapsed_s": 22.323816799998895,
+    "jet_inputs": [
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\collocation.npz",
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\config.json",
+      "results\\simpler_20261201\\p10s27\\data\\manifest.json",
+      "results\\simpler_20261201\\p10s27\\original\\jet\\config.json",
+      "results\\simpler_20261201\\p10s27\\original\\jet\\model.pt",
+      "results\\simpler_20261201\\p10s27\\original\\jet\\physics_times.npz",
+      "results\\simpler_20261201\\p10s27\\original\\jet\\weak_quadrature.npz",
+      "results\\simpler_20261201\\p10s27\\original\\solenoidal\\freeze.json",
+      "results\\simpler_20261201\\p10s27\\original\\solenoidal\\model.pt"
+    ]
+  },
+  "p10s01": {
+    "noise_pct": 10,
+    "seed": 20261201,
+    "n": 1885715,
+    "observation_manifest_sha256": "4e25253a832c81504add332c66b0c14b0baf2a4098e4bb0650a5a779b0ff55cf",
+    "fields_sha256": {
+      "frame_410.npz": "822ab56d74b4f8d573b404906b0a393d77b2dad2dfc4b40a85e6b27de5461d83",
+      "frame_415.npz": "8472741c28630a4a9adb4c90c53935d51686e3e20ef66d6ec087641ad26cb273",
+      "frame_420.npz": "aa6bc044828ce49ddcaa431305a9179a842deaa4326fb68e23a62d61921584c3",
+      "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+      "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+      "spatial.npz": "ec56d9641ed996f2751691ecd61b078dd4e26d23b6c7c356018f9a9628360b6b"
+    },
+    "single_pressure_solve": {
+      "source_sha256": "9aed77f5572f2967caa82b91d67be044f194ae620c3f685b09d1abb91c19008e",
+      "baseline_sha256": "d1c4653fd7b68a4a17379c1c469bbf1b57d60569bc819f6aaeb398d5eff7018b",
+      "direct_sha256": "d1c4653fd7b68a4a17379c1c469bbf1b57d60569bc819f6aaeb398d5eff7018b",
+      "tensor_count": 18,
+      "changed_tensors": [],
+      "manifest_sha256": "4e25253a832c81504add332c66b0c14b0baf2a4098e4bb0650a5a779b0ff55cf"
+    },
+    "jet_sha256": "7c7d2282207a872e87613840bcec5f6c3a917eb520668bdaefe478c237c52674",
+    "final_sha256": "62693ecb3390162fca933925967bcd83d5dd5f3ff3de0db0f5b76ecd8332fe32",
+    "final_elapsed_s": 17.50401469999997,
+    "jet_inputs": [
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\collocation.npz",
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\config.json",
+      "results\\simpler_20261201\\p10s01\\data\\manifest.json",
+      "results\\simpler_20261201\\p10s01\\original\\jet\\config.json",
+      "results\\simpler_20261201\\p10s01\\original\\jet\\model.pt",
+      "results\\simpler_20261201\\p10s01\\original\\jet\\physics_times.npz",
+      "results\\simpler_20261201\\p10s01\\original\\jet\\weak_quadrature.npz",
+      "results\\simpler_20261201\\p10s01\\original\\solenoidal\\freeze.json",
+      "results\\simpler_20261201\\p10s01\\original\\solenoidal\\model.pt"
+    ]
+  },
+  "p25s27": {
+    "noise_pct": 25,
+    "seed": 20261127,
+    "n": 1885715,
+    "observation_manifest_sha256": "84ae1f63f3efc9a8151d06d1b6082f04afaa52c2f038ddc786ad4c3fb0e96661",
+    "fields_sha256": {
+      "frame_410.npz": "ed2d0c744ba7b76b44af8d84fe5f3d7bacd3604161f683cb0315fb21cb6327b6",
+      "frame_415.npz": "d123a44b35a95633ddf92009302b27d82f12762c67db8911f57cc57725d64a33",
+      "frame_420.npz": "7b551e8dcf02a5960d8da294572e5afa9d8a042cf62ae707e235f14cb57a39b3",
+      "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+      "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+      "spatial.npz": "ec56d9641ed996f2751691ecd61b078dd4e26d23b6c7c356018f9a9628360b6b"
+    },
+    "single_pressure_solve": {
+      "source_sha256": "99ef353bcf81108ba3afbf3ac73f283e8a3566fdcda47d41ea70bd7a730c9c52",
+      "baseline_sha256": "31b82d5123b71e17669169c0f3f8dc6d30e757cac6622c54955eb1970e3231dd",
+      "direct_sha256": "31b82d5123b71e17669169c0f3f8dc6d30e757cac6622c54955eb1970e3231dd",
+      "tensor_count": 18,
+      "changed_tensors": [],
+      "manifest_sha256": "84ae1f63f3efc9a8151d06d1b6082f04afaa52c2f038ddc786ad4c3fb0e96661"
+    },
+    "jet_sha256": "1e632c03c0d72103438b8a41557afa913c46e626e33b1f2ff1c1634cc90f5606",
+    "final_sha256": "1e4f7b0928fa4d47ee38e2f2eeb39b1d040d74d08bd84416232c95211ca4d08e",
+    "final_elapsed_s": 27.957246800000576,
+    "jet_inputs": [
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\collocation.npz",
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\config.json",
+      "results\\noisy_anchors_20261127\\data25plus\\manifest.json",
+      "results\\noisy_anchors_20261127\\jetCurlF\\config.json",
+      "results\\noisy_anchors_20261127\\jetCurlF\\model.pt",
+      "results\\noisy_anchors_20261127\\jetCurlF\\resume.pt",
+      "results\\noisy_anchors_20261127\\jetCurlF\\weak_quadrature.npz",
+      "results\\noisy_anchors_20261127\\slopesFsol\\freeze.json",
+      "results\\noisy_anchors_20261127\\slopesFsol\\model.pt"
+    ],
+    "regenerated_frame_arrays_equal": [
+      410,
+      415,
+      420
+    ]
+  },
+  "p25s01": {
+    "noise_pct": 25,
+    "seed": 20261201,
+    "n": 1885715,
+    "observation_manifest_sha256": "d40b2203c18b278752147cf86f5b3d0f2d36dca2d857d2c0c409803c1d4b762f",
+    "fields_sha256": {
+      "frame_410.npz": "944c8ac12585470a6fac675e76b54caba01636393e5f1feb9c7cac580f090405",
+      "frame_415.npz": "129e2e622cfd01a2a041e1f083f0ee64c72903c8acd976e36ab8c94acb9418c4",
+      "frame_420.npz": "7d68fccc3ab3d4b239bc8e0430bd3556fca6078f72b0aebf3eb9eb998e2609aa",
+      "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+      "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+      "spatial.npz": "ec56d9641ed996f2751691ecd61b078dd4e26d23b6c7c356018f9a9628360b6b"
+    },
+    "single_pressure_solve": {
+      "source_sha256": "78e3eb2a8771cc417fb67230458d1b37b68ca2340c0c1b075862e0dde7f158b6",
+      "baseline_sha256": "14ddd02319361275f5be0df8cf1d59e391f2239b81df73eb19fea48eb503b1dc",
+      "direct_sha256": "14ddd02319361275f5be0df8cf1d59e391f2239b81df73eb19fea48eb503b1dc",
+      "tensor_count": 18,
+      "changed_tensors": [],
+      "manifest_sha256": "d40b2203c18b278752147cf86f5b3d0f2d36dca2d857d2c0c409803c1d4b762f"
+    },
+    "jet_sha256": "f2e1e31143e5a1d336fc66362ce64f19f726db0008dfc5a771bf14a9c18c822b",
+    "final_sha256": "7c5d4c9b9006f31c78c26238678a935ef49a1e6d7fb3645a8122773d32f396a7",
+    "final_elapsed_s": 22.592118600001413,
+    "jet_inputs": [
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\collocation.npz",
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\config.json",
+      "results\\simpler_20261201\\p25s01\\data\\manifest.json",
+      "results\\simpler_20261201\\p25s01\\original\\jet\\config.json",
+      "results\\simpler_20261201\\p25s01\\original\\jet\\model.pt",
+      "results\\simpler_20261201\\p25s01\\original\\jet\\physics_times.npz",
+      "results\\simpler_20261201\\p25s01\\original\\jet\\weak_quadrature.npz",
+      "results\\simpler_20261201\\p25s01\\original\\solenoidal\\freeze.json",
+      "results\\simpler_20261201\\p25s01\\original\\solenoidal\\model.pt"
+    ]
+  },
+  "p50s27": {
+    "noise_pct": 50,
+    "seed": 20261127,
+    "n": 1885715,
+    "observation_manifest_sha256": "ef46bfb470bd3aff39866764b48119f6e9429c15c272eb984e20c10f58544aa9",
+    "fields_sha256": {
+      "frame_410.npz": "839c57b3f932c03b42ddb8779b469568f887e65c7b5f78c8038b6f9caaf3a86e",
+      "frame_415.npz": "c7cdbd6116495d6cae18132933eee6d551f4f1a03b4ed37e1e8dc2e468f910b2",
+      "frame_420.npz": "15463d73153e067c13fa77a04d2bf756aad5eb54256305ee494fbe903eb8e371",
+      "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+      "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+      "spatial.npz": "ec56d9641ed996f2751691ecd61b078dd4e26d23b6c7c356018f9a9628360b6b"
+    },
+    "single_pressure_solve": {
+      "source_sha256": "983da8bf9be7e7d9e4eeb190965f805f5a4f8df59f6679130e25522c34c99a56",
+      "baseline_sha256": "541c61651405c86055523371e122697de1040eb1884486d395c37e237261b080",
+      "direct_sha256": "541c61651405c86055523371e122697de1040eb1884486d395c37e237261b080",
+      "tensor_count": 18,
+      "changed_tensors": [],
+      "manifest_sha256": "ef46bfb470bd3aff39866764b48119f6e9429c15c272eb984e20c10f58544aa9"
+    },
+    "jet_sha256": "1b811b433c9d871c5ca27c2020b66e328dbd4ff0b4017a3c75a930780e9559db",
+    "final_sha256": "988e5ea4db7cd125ffbc63e2ef72f026c807f6146f896736c1dece56c2a39cdf",
+    "final_elapsed_s": 22.397894000001543,
+    "jet_inputs": [
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\collocation.npz",
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\config.json",
+      "results\\simpler_20261201\\p50s27\\data\\manifest.json",
+      "results\\simpler_20261201\\p50s27\\original\\jet\\config.json",
+      "results\\simpler_20261201\\p50s27\\original\\jet\\model.pt",
+      "results\\simpler_20261201\\p50s27\\original\\jet\\physics_times.npz",
+      "results\\simpler_20261201\\p50s27\\original\\jet\\weak_quadrature.npz",
+      "results\\simpler_20261201\\p50s27\\original\\solenoidal\\freeze.json",
+      "results\\simpler_20261201\\p50s27\\original\\solenoidal\\model.pt"
+    ]
+  },
+  "p50s01": {
+    "noise_pct": 50,
+    "seed": 20261201,
+    "n": 1885715,
+    "observation_manifest_sha256": "f06883e7bc3399ecc2901cc226233723e69a7b01ce97f3902bded210d4248e32",
+    "fields_sha256": {
+      "frame_410.npz": "ee7bab461de23f0fa4d5b948ee8bcdde4575609a1cfa6e960274f132b25f633e",
+      "frame_415.npz": "9dda905b9384b247627d865f48063afcbc40563baa85ce9ae1bb339f3abe97cf",
+      "frame_420.npz": "e4f7fdf01a5d0bbabde630767ef11b174f7442ad3bcab988a691406183c64d2e",
+      "geometry.npz": "18ca682d521cbf2ab3707940ee45ad7bfd142ca1707fdf9bb39478743a5b06d9",
+      "outlet_gate.json": "57d88ccc017dc92568284f61bc2c1fb58dd2fc404cceb9bac224f1ad79020c97",
+      "spatial.npz": "ec56d9641ed996f2751691ecd61b078dd4e26d23b6c7c356018f9a9628360b6b"
+    },
+    "single_pressure_solve": {
+      "source_sha256": "bcdb5b93441641b9b05d16626297cb69d041bbe814ea9e6c056dca6c1e1df0d3",
+      "baseline_sha256": "8480e81dda8f986e6948fce09fa58f6017ebc541d99b73dc74a686207be74be0",
+      "direct_sha256": "8480e81dda8f986e6948fce09fa58f6017ebc541d99b73dc74a686207be74be0",
+      "tensor_count": 18,
+      "changed_tensors": [],
+      "manifest_sha256": "f06883e7bc3399ecc2901cc226233723e69a7b01ce97f3902bded210d4248e32"
+    },
+    "jet_sha256": "3b63219ae17cbb68501fa20a3009366b70b3694e28c8f833e12c7d609406e7ac",
+    "final_sha256": "a110a4ac4fc868543b5109d529cc695841c9ee95302f31fb098669cc161e315d",
+    "final_elapsed_s": 19.32438589999947,
+    "jet_inputs": [
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\collocation.npz",
+      "multipinn\\artifacts\\neural10_20261120\\jet_verified\\config.json",
+      "results\\simpler_20261201\\p50s01\\data\\manifest.json",
+      "results\\simpler_20261201\\p50s01\\original\\jet\\config.json",
+      "results\\simpler_20261201\\p50s01\\original\\jet\\model.pt",
+      "results\\simpler_20261201\\p50s01\\original\\jet\\physics_times.npz",
+      "results\\simpler_20261201\\p50s01\\original\\jet\\weak_quadrature.npz",
+      "results\\simpler_20261201\\p50s01\\original\\solenoidal\\freeze.json",
+      "results\\simpler_20261201\\p50s01\\original\\solenoidal\\model.pt"
+    ]
+  }
+}

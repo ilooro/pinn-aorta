@@ -1,0 +1,34 @@
+{
+  "model_sha256": "a028da553a62353f9ceb69ad74e24f6f5926c140f1d04b3b5d432c5c5a0764dd",
+  "config_sha256": "5434c3389903362de5497f55dded1d284370ddd44207141b8f4760d9a0e22f6a",
+  "source_sha256": "e7194e670eeb2b491fae62ed9aa403bea0c4dfd1ea9190a7ae482343160a2be0",
+  "manifest_sha256": "93d71336373d809e5e23b1687915a8ba74d5976c5a17e5a6961f9695477b7679",
+  "exact_time_counts": {
+    "410": 50,
+    "411": 17,
+    "412": 17,
+    "413": 17,
+    "414": 17,
+    "415": 100,
+    "416": 17,
+    "417": 17,
+    "418": 17,
+    "419": 17,
+    "420": 50
+  },
+  "distinct_times": 11268,
+  "cap_stencil_z_gap_m": 0.031819164752960205,
+  "elapsed_s": 169.84646410000005,
+  "numerical_reads": [
+    "multipinn\\artifacts\\neural10_20261120\\jet_verified\\collocation.npz",
+    "multipinn\\artifacts\\neural10_20261120\\jet_verified\\config.json",
+    "results\\single_physics_20261201\\fresh_clean\\data\\manifest.json",
+    "results\\single_physics_20261201\\fresh_clean\\data\\outlet_gate.json",
+    "results\\single_physics_20261201\\fresh_clean\\train\\final\\config.json",
+    "results\\single_physics_20261201\\fresh_clean\\train\\final\\model.pt",
+    "results\\single_physics_20261201\\fresh_clean\\train\\final\\physics_times.npz",
+    "results\\single_physics_20261201\\fresh_clean\\train\\final\\weak_quadrature.npz",
+    "results\\single_physics_20261201\\fresh_clean\\train\\solenoidal\\freeze.json",
+    "results\\single_physics_20261201\\fresh_clean\\train\\solenoidal\\model.pt"
+  ]
+}

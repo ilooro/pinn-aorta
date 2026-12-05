@@ -1,0 +1,216 @@
+{
+  "clean": {
+    "original": {
+      "max_U": 8.89514046595717,
+      "max_p": 6.9042969590316705,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "df0edd991ee7a85f7c9fc1248f45879c9cf5ac04331fbdd8931808f8e5538ca4",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/neural_pinn_20261123/compact20_wall180/model.pt",
+        "sha256": "a6038b6a62d9d6dbbd67c131d1ea63b93fa599fe7c6ff0df9d5b24722406f3c0"
+      }
+    },
+    "simplified": {
+      "max_U": 8.955266497065189,
+      "max_p": 7.072392467012051,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "40e19dbf3d79d82ebee0741a3046ad62994e5994192c8c00115cdc9b974aca3e",
+      "freeze": {
+        "path": "artifacts/simplified_20261201/clean/model.pt",
+        "sha256": "dc7c7e372fe5ef30b733161c1e641a391e8d74aa446d858f003e1eef2b9d01bd"
+      }
+    }
+  },
+  "extended": {
+    "original": {
+      "max_U": 8.985362975734871,
+      "max_p": 6.916666975699185,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "0c53fb4edf41f7094280895b35a5f2014d5f7456bf061e536ae54492a0ad9a7a",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/extended/original/joint/model.pt",
+        "sha256": "a616b081048eb9dfc77799f7ea832096487facc3e06abcedb18f2f616c98b71d"
+      }
+    },
+    "simplified": {
+      "max_U": 8.98355755629085,
+      "max_p": 7.133190797061208,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "516cc824229bb11de88eaa1ff8687d32333876a6286428ae3408e3bca476b936",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/extended/raw/model.pt",
+        "sha256": "79f0432bbe3ad2b08882c66ae4cd6c681836d94b2a49be723870e6588fd8bfb2"
+      }
+    }
+  },
+  "p10s27": {
+    "original": {
+      "max_U": 9.155865887289,
+      "max_p": 6.917042929598432,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "47dd88221b5fe1a9a2d7cb64387bfe40c599275665fd015f832b94f66e96ea94",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p10s27/original/joint/model.pt",
+        "sha256": "59938f7067d73b320a17406e36300cca90b7c7a1ba2eea0a61f50a548650b556"
+      }
+    },
+    "simplified": {
+      "max_U": 9.155394457028505,
+      "max_p": 7.148570575287104,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "5d80c7185047379384a6185d3a82880c929762b56b5179ac03269a5eacdc6c21",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p10s27/raw/model.pt",
+        "sha256": "522ca24a51060251cbe8c35598b3b7de7a0590b4e672a55687aeb595448826bf"
+      }
+    }
+  },
+  "p10s01": {
+    "original": {
+      "max_U": 9.183471717794196,
+      "max_p": 6.947647683665874,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "da71352d8cc7909bfb809e5267061746fd311fb5b9dd46537a9e3c8defd9ff2f",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p10s01/original/joint/model.pt",
+        "sha256": "502f0e2dfef6fd039fafe62a441014d83c7c7d8288e07f1c587842d9ec695459"
+      }
+    },
+    "simplified": {
+      "max_U": 9.181587919029,
+      "max_p": 7.157826168186489,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "ee7bff10dc2626d6b556e63096ce3f6563165a767661539de4de877dc7e74b85",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p10s01/raw/model.pt",
+        "sha256": "62693ecb3390162fca933925967bcd83d5dd5f3ff3de0db0f5b76ecd8332fe32"
+      }
+    }
+  },
+  "p25s27": {
+    "original": {
+      "max_U": 9.867818551072267,
+      "max_p": 5.337323140316483,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "a2ce381d6078f6dde0d2e82616f0a467c24762c4d9e22b624efc446656e30b2a",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/noisy_anchors_20261127/jointCurlF/model.pt",
+        "sha256": "3d60a48e8ccf8c34a0b0011641b8fd7ae47683a4b3608e64e092c97d358c4f89"
+      }
+    },
+    "simplified": {
+      "max_U": 9.862008148532565,
+      "max_p": 7.187873554206509,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "31d4bef4d05d45dcc831e8062204c06618a9893c95890ce89a7d427b88fc1b6a",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p25s27/raw/model.pt",
+        "sha256": "1e4f7b0928fa4d47ee38e2f2eeb39b1d040d74d08bd84416232c95211ca4d08e"
+      }
+    }
+  },
+  "p25s01": {
+    "original": {
+      "max_U": 9.965908326454057,
+      "max_p": 5.348383749921645,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "987acb9943483800b5b2ad5b1d5f2bc903da1c4fecea3d609ec081c7b045d1b0",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p25s01/original/joint/model.pt",
+        "sha256": "cf5dd67bd51346dcb62159acc9e45b943c2ce01ce92e8e0b41ca90e2b28f4a99"
+      }
+    },
+    "simplified": {
+      "max_U": 9.966519238502283,
+      "max_p": 7.216371284960708,
+      "passed": 8,
+      "failed_frames": [],
+      "score_sha256": "fcdb472bd8acd1952a439e2b7f05e8deae8720d830744170027cfc911f65fb29",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p25s01/raw/model.pt",
+        "sha256": "7c5d4c9b9006f31c78c26238678a935ef49a1e6d7fb3645a8122773d32f396a7"
+      }
+    }
+  },
+  "p50s27": {
+    "original": {
+      "max_U": 12.458233636450855,
+      "max_p": 5.374722936410034,
+      "passed": 4,
+      "failed_frames": [
+        413,
+        417,
+        418,
+        419
+      ],
+      "score_sha256": "e1b7cc35ed0a98065694e49eff3c5ab18a3376107502342d21a2ed6efef555db",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p50s27/original/joint/model.pt",
+        "sha256": "a53de2d2affffa5ff9dd02f5ce872186b0b42d0c6a6f1869a765dc3800a3d170"
+      }
+    },
+    "simplified": {
+      "max_U": 12.540161084295997,
+      "max_p": 7.287934077284689,
+      "passed": 4,
+      "failed_frames": [
+        413,
+        417,
+        418,
+        419
+      ],
+      "score_sha256": "7119a3060e547695a80cef7844ffb30ffee57d2ce6a88646124a52d08b9d99cd",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p50s27/raw/model.pt",
+        "sha256": "988e5ea4db7cd125ffbc63e2ef72f026c807f6146f896736c1dece56c2a39cdf"
+      }
+    }
+  },
+  "p50s01": {
+    "original": {
+      "max_U": 12.576329957143109,
+      "max_p": 5.393091356832091,
+      "passed": 3,
+      "failed_frames": [
+        412,
+        413,
+        417,
+        418,
+        419
+      ],
+      "score_sha256": "db3d4a6a91f123b8e6803771b0ae6f520e34b7777d8857f7a68bd2a5694917c3",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p50s01/original/joint/model.pt",
+        "sha256": "b837ea86da03e288874d40f71ae528838091bb5bbce1feaec5edea5c8e55933f"
+      }
+    },
+    "simplified": {
+      "max_U": 12.633858943097968,
+      "max_p": 7.359299402367331,
+      "passed": 3,
+      "failed_frames": [
+        412,
+        413,
+        417,
+        418,
+        419
+      ],
+      "score_sha256": "f4cfdd8357dc241a44fda266b545409c3115bd6371f8b604eae232594a1af6c8",
+      "freeze": {
+        "path": "D:/projects/edu/pinn/aorta/results/simpler_20261201/p50s01/raw/model.pt",
+        "sha256": "a110a4ac4fc868543b5109d529cc695841c9ee95302f31fb098669cc161e315d"
+      }
+    }
+  }
+}

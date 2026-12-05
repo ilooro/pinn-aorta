@@ -1,0 +1,17 @@
+{
+  "checkpoint_sha256": "a028da553a62353f9ceb69ad74e24f6f5926c140f1d04b3b5d432c5c5a0764dd",
+  "device": "cpu",
+  "points": 1,
+  "columns": [
+    "u_m_s",
+    "v_m_s",
+    "w_m_s",
+    "p_m2_s2"
+  ],
+  "output_sha256": "a898ce8ecd135b9f828fbad1dcd9721d790aba29328ff2c33d1736436f757d94",
+  "external_assets_guarded": true,
+  "accessed_declared_files": [
+    "model.pt",
+    "probe.npy"
+  ]
+}

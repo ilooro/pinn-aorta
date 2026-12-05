@@ -1,0 +1,2 @@
+recipe.json -text whitespace=cr-at-eol
+protocol.json -text whitespace=cr-at-eol

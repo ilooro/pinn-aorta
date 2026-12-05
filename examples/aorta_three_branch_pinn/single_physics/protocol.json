@@ -1,0 +1,12 @@
+{
+  "baseline_git": "cba56f4",
+  "baseline_recipe": "simplified/recipe.json",
+  "control_protocol_sha256": "0bf1954d4b476d02b3fe5fd91b4789ecd59fed01d06a7aeb9e12ff9de31e052a",
+  "observed": [410, 415, 420],
+  "hidden": [411, 412, 413, 414, 416, 417, 418, 419],
+  "independent_times": [],
+  "development": [413, 418],
+  "criterion": "At every hidden time on native_lumen, both vector U and physical p/rho relative L2 below 10 percent, no pressure shift. Also report known, projected and wall controls.",
+  "comparison": "Keep paired Gaussian observations, spatial fits, geometry and seed fixed. Remove joint Adam, retain hard geometric boundary conditions. Ten quadrature queries per half interval cover exact CFD times at endpoint offsets and random interior times. Compare 10 and 12 temporal subdivisions as needed.",
+  "trials": "Start with clean. Freeze model before scoring. Repeat selected recipe on matched extended clean and 10/25/50 percent, seeds 20261127 and 20261201. Existing per-realization spatial prefixes may be reused after hash verification. No held-out values or clean fitted parameters in noisy training."
+}

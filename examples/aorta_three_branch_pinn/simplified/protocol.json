@@ -1,0 +1,13 @@
+{
+  "protocol": "examples/navier_stokes_aorta/neural10_protocol.json",
+  "train_frames": [410, 415, 420],
+  "hidden_frames": [411, 412, 413, 414, 416, 417, 418, 419],
+  "independent_times": [],
+  "development_times": [413, 418],
+  "controls": "Use the unchanged SHA256-pinned native_lumen, native_wall and projected_test controls in protocol. Reject nonfinite errors. Compare each frame separately.",
+  "criterion": "U and physical p/rho each strictly below 10 percent at every hidden frame on native_lumen",
+  "pressure": "OpenFOAM fixedValue zero on both outlets. No offset fit.",
+  "noise": {"law": "independent Gaussian, exact relative L2 separately for vector U and scalar p per anchor and per original/extension block", "levels": [0.10, 0.25, 0.50], "seeds": [20261127, 20261201], "clean_points": 835715, "noisy_points": 1885715},
+  "ablations": ["omit the final neural recoding and joint stage", "omit the fitted global slope correction and train the temporal correction directly", "regularize the existing anchor basis before considering extra filtering"],
+  "selection": "First screen on 413 and 418. Freeze weights before each evaluation. Prefer the fewest fitted stages passing all eight clean frames. Report all noise results."
+}

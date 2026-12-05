@@ -12,6 +12,7 @@ from torch.nn import functional as F
 from ..neural10_data import REPO, read_json, sha, write_json
 from ..neural_pinn.data import SOURCE_SHA, load_training
 from ..neural_pinn.train import NU, physics, prepare_sites, replace_file
+from ..paths import resolve_source
 from .field import build_model, load_model
 
 
@@ -139,7 +140,8 @@ def run(a):
                physical_residual="u_t + (u.grad)u + grad(p/rho) - nu lap(u); div(u)",
                nu_m2_s=NU, geometry="geometry-only cubic stencil, wall distance and cap gate",
                resampling="NumPy default_rng(seed + 10000 + zero-based step), uniform space/time pairs",
-               hypothesis=a.hypothesis, training_code={p.relative_to(REPO).as_posix():sha(p) for p in code_files})
+               hypothesis=a.hypothesis,
+               training_code={p.relative_to(REPO).as_posix(): sha(resolve_source(p)) for p in code_files})
     if a.resume:
         if read_json(out / 'config.json') != cfg:
             raise ValueError('Resume configuration, source or code has changed')
