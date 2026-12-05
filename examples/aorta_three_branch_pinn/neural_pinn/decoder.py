@@ -23,8 +23,8 @@ class NodeDecoder(nn.Module):
     def initialize(cls, target, rank, hidden):
         raw = target.detach().flatten(1)
         width = raw.shape[1]
-        if not 1 <= rank < width or hidden < 2 * rank:
-            raise ValueError("Decoder requires a bottleneck and hidden width >= 2*rank")
+        if not 1 <= rank <= width or hidden < 2 * rank:
+            raise ValueError("Decoder requires 1 <= rank <= output width and hidden width >= 2*rank")
         fit = cls(len(raw), rank, hidden, target.shape[1:]).to(raw.device)
         with torch.no_grad():
             fit.center.copy_(raw.mean(0))

@@ -24,6 +24,13 @@ class ThreeBranchLayoutTest(unittest.TestCase):
                 canonical = import_module(f"{NEW_PACKAGE}.{module}")
                 self.assertIs(getattr(legacy, name), getattr(canonical, name))
 
+    def test_decoder_initializes_at_full_output_rank(self):
+        from examples.aorta_three_branch_pinn.neural_pinn.decoder import NodeDecoder
+
+        target = torch.tensor([[2.0, -1.0], [0.0, 3.0], [-2.0, -2.0]])
+        decoder = NodeDecoder.initialize(target, rank=2, hidden=4)
+        torch.testing.assert_close(decoder(), target)
+
     def test_decoder_reads_legacy_weights(self):
         # The paired SiLU units produce SiLU(x) - SiLU(-x) = x.
         checkpoint = io.BytesIO()
