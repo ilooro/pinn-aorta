@@ -1,0 +1,6 @@
+numpy==2.1.2
+scipy==1.16.0
+torch==2.7.1
+# Only needed for preprocessing raw VTK geometry and observations.
+vtk==9.5.0
+pyarrow==22.0.0
